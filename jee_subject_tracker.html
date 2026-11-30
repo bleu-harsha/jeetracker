@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JEE Subject Tracker</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #09090b;
+      --bg-surface: #111114;
+      --bg-elevated: #18181c;
+      --border-subtle: #27272a;
+      --border-strong: #3f3f46;
+      --text-primary: #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-text: #3b82f6;
+      --accent-soft: rgba(37, 99, 235, 0.16);
+      --pill-off-bg: #1e1e24;
+      --pill-off-border: #32323a;
+      --pill-off-text: #a1a1aa;
+      --bg-overlay-opacity: 0.86;
+      --bg-blur: 0px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Background image layer */
+    #bg-image-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      pointer-events: none;
+      display: none;
+      filter: blur(var(--bg-blur));
+      transform: scale(1.03);
+    }
+
+    #bg-overlay-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      background-color: var(--bg-base);
+      opacity: var(--bg-overlay-opacity);
+      pointer-events: none;
+      display: none;
+    }
+
+    #app-shell {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+    }
+
+    .surface-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+    }
+
+    .elevated-card {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+    }
+
+    .accent-text {
+      color: var(--accent-text);
+    }
+
+    .accent-bg {
+      background-color: var(--accent);
+    }
+
+    .accent-bg:hover {
+      background-color: var(--accent-hover);
+    }
+
+    /* Custom checkbox matching screenshot */
+    .tracker-check {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      border: 1.5px solid var(--border-strong);
+      background-color: transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.14s ease;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .tracker-check:hover {
+      border-color: var(--accent-text);
+    }
+
+    .tracker-check:checked {
+      background-color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .tracker-check:checked::after {
+      content: '';
+      width: 5px;
+      height: 9px;
+      border: solid #ffffff;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg) translate(-0.5px, -1px);
+    }
+
+    /* Book pill matching screenshot */
+    .book-pill {
+      font-size: 11px;
+      line-height: 1;
+      padding: 5px 9px;
+      border-radius: 9999px;
+      border: 1px solid var(--pill-off-border);
+      background-color: var(--pill-off-bg);
+      color: var(--pill-off-text);
+      cursor: pointer;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    .book-pill:hover {
+      border-color: var(--accent-text);
+      color: var(--text-primary);
+    }
+
+    .book-pill.active {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .header-btn {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .header-btn:hover {
+      border-color: var(--border-strong);
+      background-color: rgba(255, 255, 255, 0.05);
+    }
+
+    .header-btn.active-filter {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    /* Subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 999px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+  </style>
+</head>
+<body>
+  <div id="bg-image-layer"></div>
+  <div id="bg-overlay-layer"></div>
+
+  <div id="app-shell" class="max-w-[1680px] mx-auto px-3 sm:px-5 py-4">
+    <!-- Top Header -->
+    <header class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border-subtle)]">
+      <div class="flex items-center gap-4 min-w-[240px] flex-1">
+        <div class="flex items-baseline gap-2.5">
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Subject Tracker</h1>
+          <span id="overall-pct" class="text-lg sm:text-xl font-bold accent-text">0%</span>
+        </div>
+        <div class="hidden sm:block flex-1 max-w-[340px] h-2 rounded-full bg-[var(--bg-elevated)] overflow-hidden border border-[var(--border-subtle)]">
+          <div id="overall-bar" class="h-full accent-bg transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-storage-pill" type="button" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center gap-1.5 cursor-pointer" title="Local storage settings">
+          <span id="storage-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="storage-label">Session only</span>
+        </button>
+
+        <button id="btn-toggle-analytics" type="button" class="header-btn active-filter">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+          <span>Graphs</span>
+        </button>
+
+        <button id="btn-how-to-use" type="button" class="header-btn">How to use</button>
+        <button id="btn-remarks" type="button" class="header-btn">
+          <span>Remarks</span>
+          <span id="remarks-count-badge" class="hidden text-[10px] px-1.5 py-0.2 rounded-full accent-bg text-white">0</span>
+        </button>
+        <button id="btn-not-done" type="button" class="header-btn">Not done</button>
+        <button id="btn-reset" type="button" class="header-btn text-rose-400 hover:border-rose-500/50">Reset</button>
+        <button id="btn-settings" type="button" class="header-btn px-2.5" aria-label="Settings" title="Settings & Theme">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Local Storage Consent Banner -->
+    <div id="storage-consent-banner" class="hidden mt-3 surface-card p-3.5 flex flex-wrap items-center justify-between gap-3 border-[var(--accent)]/50">
+      <div class="flex items-start sm:items-center gap-3">
+        <div class="w-8 h-8 rounded-lg accent-bg/20 flex items-center justify-center accent-text shrink-0" style="background-color: var(--accent-soft);">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        </div>
+        <div>
+          <p class="text-sm font-medium">Save your progress locally in this browser?</p>
+          <p class="text-xs text-[var(--text-secondary)]">Everything stays 100% on your device (localStorage) — no cloud, no account, no tracking.</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btn-consent-decline" type="button" class="header-btn text-xs">Not now</button>
+        <button id="btn-consent-accept" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-white accent-bg cursor-pointer">Yes, save locally</button>
+      </div>
+    </div>
+
+    <!-- Analytics & Countdowns Panel -->
+    <section id="analytics-panel" class="mt-4 grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+      <!-- Left Column: Countdowns + Quick Stats -->
+      <div class="lg:col-span-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
+        <div class="surface-card p-4 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-[11px] uppercase tracking-wider font-semibold text-[var(--text-muted)]">Days Left for JEE</div>
+            <div class="flex items-baseline gap-2 mt-1">
+              <span id="days-jee" class="text-3xl font-bold accent-text">--</span>
+              <span class="text-xs text-[var(--text-secondary)]">days</span>
+            </div>
+            <div id="date-jee-label" class="text-xs text-[var(--text-muted)] mt-0.5">Target: Jan 21</div>
+          </div>
+          <div class="text-right">
+            <div class="text-[11px] uppercase tracking-wider font-semibold text-[var(--text-muted)]">Start Full Mocks</div>
+            <div class="flex items-baseline justify-end gap-1.5 mt-1">
+              <span id="days-mock" class="text-2xl font-bold text-amber-400">--</span>
+              <span id="days-mock-unit" class="text-xs text-[var(--text-secondary)]">days</span>
+            </div>
+            <div id="date-mock-label" class="text-xs text-[var(--text-muted)] mt-0.5">Target: Jan 1</div>
+          </div>
+        </div>
+
+        <div class="surface-card p-4 flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-[11px] uppercase tracking-wider font-semibold text-[var(--text-muted)]">This Week's Progress</div>
+              <div class="flex items-baseline gap-2 mt-0.5">
+                <span id="weekly-done-count" class="text-2xl font-bold text-emerald-400">0</span>
+                <span class="text-xs text-[var(--text-secondary)]">items completed (7d)</span>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-[11px] uppercase tracking-wider font-semibold text-[var(--text-muted)]">Total Checked</div>
+              <div id="total-checked-ratio" class="text-sm font-semibold mt-1">0 / 0</div>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between text-[11px] text-[var(--text-secondary)] mb-1">
+              <span>Weekly Goal (<span id="weekly-goal-label">25</span> items)</span>
+              <span id="weekly-goal-pct">0%</span>
+            </div>
+            <div class="h-2 rounded-full bg-[var(--bg-elevated)] overflow-hidden border border-[var(--border-subtle)]">
+              <div id="weekly-goal-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Middle: Pie / Doughnut Chart -->
+      <div class="lg:col-span-4 surface-card p-4 flex flex-col">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-sm font-semibold">Completion Breakdown</h2>
+          <select id="pie-mode-select" class="text-xs bg-[var(--bg-elevated)] border border-[var(--border-subtle)] rounded-md px-2 py-1 text-[var(--text-secondary)] outline-none">
+            <option value="overall">Done vs Remaining</option>
+            <option value="subjects">By Subject (Completed)</option>
+            <option value="categories">Theory / PYQ / Rev / Books</option>
+          </select>
+        </div>
+        <div class="relative h-48 w-full flex-1">
+          <canvas id="pieChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Right: Weekly Progress Chart -->
+      <div class="lg:col-span-4 surface-card p-4 flex flex-col">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-sm font-semibold">Weekly Progress (Last 7 Days)</h2>
+          <span class="text-[11px] text-[var(--text-muted)]">Auto-tracked on check</span>
+        </div>
+        <div class="relative h-48 w-full flex-1">
+          <canvas id="weeklyChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-Column Subject Tracker Grid -->
+    <main id="subjects-grid" class="mt-4 grid grid-cols-1 lg:grid-cols-3 gap-4 items-start"></main>
+  </div>
+
+  <!-- Subject Books & PYQ Year Modal -->
+  <div id="subject-modal" class="modal-backdrop">
+    <div class="surface-card w-full max-w-md p-5 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
+        <h3 id="subject-modal-title" class="text-base font-semibold">Subject Settings</h3>
+        <button type="button" class="close-modal text-[var(--text-muted)] hover:text-[var(--text-primary)] text-lg leading-none cursor-pointer">&times;</button>
+      </div>
+      <div class="mt-4 space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-[var(--text-secondary)] mb-1">Mains PYQ Year Range</label>
+          <input id="input-pyq-years" type="text" placeholder="e.g. 2026 - 2019" class="w-full px-3 py-2 text-sm rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-primary)] outline-none focus:border-[var(--accent)]" />
+        </div>
+        <div id="adv-pyq-field-wrap" class="hidden">
+          <label class="block text-xs font-medium text-[var(--text-secondary)] mb-1">JEE Advanced PYQ Year Range</label>
+          <input id="input-adv-pyq-years" type="text" placeholder="e.g. 2025 - 2013" class="w-full px-3 py-2 text-sm rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-primary)] outline-none focus:border-[var(--accent)]" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">Books for this Subject</label>
+          <div id="subject-books-list" class="flex flex-wrap gap-2 mb-2.5"></div>
+          <div class="flex gap-2">
+            <input id="input-new-book" type="text" placeholder="Add book (e.g. Irodov, MS Chouhan)" class="flex-1 px-3 py-2 text-sm rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-primary)] outline-none focus:border-[var(--accent)]" />
+            <button id="btn-add-book" type="button" class="px-3.5 py-2 rounded-lg text-xs font-semibold text-white accent-bg cursor-pointer">Add</button>
+          </div>
+        </div>
+      </div>
+      <div class="mt-5 flex justify-end gap-2 pt-3 border-t border-[var(--border-subtle)]">
+        <button type="button" class="close-modal header-btn">Cancel</button>
+        <button id="btn-save-subject-modal" type="button" class="px-4 py-1.5 rounded-lg text-xs font-semibold text-white accent-bg cursor-pointer">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section Edit / Add Chapter Modal -->
+  <div id="section-modal" class="modal-backdrop">
+    <div class="surface-card w-full max-w-md p-5 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
+        <h3 id="section-modal-title" class="text-base font-semibold">Edit Section</h3>
+        <button type="button" class="close-modal text-[var(--text-muted)] hover:text-[var(--text-primary)] text-lg leading-none cursor-pointer">&times;</button>
+      </div>
+      <div class="mt-4 space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">Books for <span id="section-modal-sub-name">Subject</span></label>
+          <div id="section-books-list" class="flex flex-wrap gap-2 mb-2"></div>
+          <div class="flex gap-2">
+            <input id="input-section-new-book" type="text" placeholder="Add book (e.g. HC Verma, Irodov)..." class="flex-1 px-3 py-2 text-sm rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-primary)] outline-none focus:border-[var(--accent)]" />
+            <button id="btn-section-add-book" type="button" class="px-3.5 py-2 rounded-lg text-xs font-semibold text-white accent-bg cursor-pointer">Add Book</button>
+          </div>
+        </div>
+        <div class="pt-3 border-t border-[var(--border-subtle)]">
+          <label class="block text-xs font-medium text-[var(--text-secondary)] mb-1">Add New Chapter to Section</label>
+          <div class="flex gap-2">
+            <input id="input-new-chapter" type="text" placeholder="Chapter name..." class="flex-1 px-3 py-2 text-sm rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-primary)] outline-none focus:border-[var(--accent)]" />
+            <button id="btn-add-chapter" type="button" class="px-3.5 py-2 rounded-lg text-xs font-semibold text-white accent-bg cursor-pointer">Add</button>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">Chapters in Section</label>
+          <div id="section-chapters-list" class="max-h-48 overflow-y-auto space-y-1.5 pr-1"></div>
+        </div>
+      </div>
+      <div class="mt-5 flex justify-end pt-3 border-t border-[var(--border-subtle)]">
+        <button type="button" class="close-modal px-4 py-1.5 rounded-lg text-xs font-semibold text-white accent-bg cursor-pointer">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal-backdrop">
+    <div class="surface-card w-full max-w-lg p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
+        <h3 class="text-base font-semibold">Settings & Customization</h3>
+        <button type="button" class="close-modal text-[var(--text-muted)] hover:text-[var(--text-primary)] text-lg leading-none cursor-pointer">&times;</button>
+      </div>
+
+      <div class="mt-4 space-y-5">
+        <!-- Theme Presets -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-2">Theme</label>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button type="button" data-theme-preset="obsidian" class="theme-preset-btn elevated-card p-2 text-left text-xs hover:border-[var(--accent)] cursor-pointer">
+              <div class="w-full h-4 rounded mb-1.5 bg-[#09090b] border border-[#27272a] flex items-center px-1"><span class="w-2.5 h-2.5 rounded-full bg-[#2563eb]"></span></div>
+              <span class="font-medium">Default Dark</span>
+            </button>
+            <button type="button" data-theme-preset="midnight" class="theme-preset-btn elevated-card p-2 text-left text-xs hover:border-[var(--accent)] cursor-pointer">
+              <div class="w-full h-4 rounded mb-1.5 bg-[#0b1020] border border-[#1e293b] flex items-center px-1"><span class="w-2.5 h-2.5 rounded-full bg-[#6366f1]"></span></div>
+              <span class="font-medium">Midnight</span>
+            </button>
+            <button type="button" data-theme-preset="emerald" class="theme-preset-btn elevated-card p-2 text-left text-xs hover:border-[var(--accent)] cursor-pointer">
+              <div class="w-full h-4 rounded mb-1.5 bg-[#07110d] border border-[#1a2e24] flex items-center px-1"><span class="w-2.5 h-2.5 rounded-full bg-[#10b981]"></span></div>
+              <span class="font-medium">Forest</span>
+            </button>
+            <button type="button" data-theme-preset="light" class="theme-preset-btn elevated-card p-2 text-left text-xs hover:border-[var(--accent)] cursor-pointer">
+              <div class="w-full h-4 rounded mb-1.5 bg-[#f8fafc] border border-[#cbd5e1] flex items-center px-1"><span class="w-2.5 h-2.5 rounded-full bg-[#2563eb]"></span></div>
+              <span class="font-medium">Clean Light</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Custom Accent Color -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-2">Custom Accent Color</label>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button" data-accent="#2563eb" class="accent-swatch w-7 h-7 rounded-full bg-[#2563eb] border-2 border-white/20 cursor-pointer" title="Default Blue"></button>
+            <button type="button" data-accent="#7c3aed" class="accent-swatch w-7 h-7 rounded-full bg-[#7c3aed] border-2 border-white/20 cursor-pointer" title="Violet"></button>
+            <button type="button" data-accent="#10b981" class="accent-swatch w-7 h-7 rounded-full bg-[#10b981] border-2 border-white/20 cursor-pointer" title="Emerald"></button>
+            <button type="button" data-accent="#f43f5e" class="accent-swatch w-7 h-7 rounded-full bg-[#f43f5e] border-2 border-white/20 cursor-pointer" title="Rose"></button>
+            <button type="button" data-accent="#f59e0b" class="accent-swatch w-7 h-7 rounded-full bg-[#f59e0b] border-2 border-white/20 cursor-pointer" title="Amber"></button>
+            <button type="button" data-accent="#06b6d4" class="accent-swatch w-7 h-7 rounded-full bg-[#06b6d4] border-2 border-white/20 cursor-pointer" title="Cyan"></button>
+            <div class="flex items-center gap-2 ml-auto">
+              <span class="text-xs text-[var(--text-secondary)]">Pick any:</span>
+              <input id="input-accent-color" type="color" value="#2563eb" class="w-8 h-8 rounded cursor-pointer bg-transparent border-0 p-0" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Background Picture -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Background Picture</label>
+            <label class="inline-flex items-center gap-2 text-xs cursor-pointer">
+              <input id="toggle-bg-enabled" type="checkbox" class="tracker-check" />
+              <span>Enable</span>
+            </label>
+          </div>
+          <div class="elevated-card p-3 space-y-2.5">
+            <div class="flex flex-wrap gap-2">
+              <label class="header-btn text-xs cursor-pointer">
+                <span>Upload Image</span>
+                <input id="input-bg-file" type="file" accept="image/*" class="hidden" />
+              </label>
+              <input id="input-bg-url" type="text" placeholder="Or paste image URL..." class="flex-1 min-w-[160px] px-2.5 py-1.5 text-xs rounded-lg bg-[var(--bg-base)] border border-[var(--border-subtle)] text-[var(--text-primary)] outline-none" />
+              <button id="btn-clear-bg" type="button" class="header-btn text-xs text-rose-400">Clear</button>
+            </div>
+            <div class="grid grid-cols-2 gap-3 pt-1">
+              <div>
+                <div class="flex justify-between text-[11px] text-[var(--text-secondary)] mb-1">
+                  <span>Dim Overlay</span>
+                  <span id="bg-opacity-val">86%</span>
+                </div>
+                <input id="input-bg-opacity" type="range" min="30" max="96" value="86" class="w-full accent-[var(--accent)]" />
+              </div>
+              <div>
+                <div class="flex justify-between text-[11px] text-[var(--text-secondary)] mb-1">
+                  <span>Blur</span>
+                  <span id="bg-blur-val">0px</span>
+                </div>
+                <input id="input-bg-blur" type="range" min="0" max="16" value="0" class="w-full accent-[var(--accent)]" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- JEE Advanced & PYQ Checklist -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-2">JEE Advanced & Study Checklist</label>
+          <div class="elevated-card p-3 space-y-2.5">
+            <label class="flex items-center justify-between gap-3 cursor-pointer">
+              <div>
+                <div class="text-sm font-medium">Enable JEE Adv Only Chapters</div>
+                <div class="text-xs text-[var(--text-muted)]">Show the "JEE Adv only" section in Chemistry</div>
+              </div>
+              <input id="chk-adv-chapters" type="checkbox" class="tracker-check" />
+            </label>
+            <label class="flex items-center justify-between gap-3 cursor-pointer">
+              <div>
+                <div class="text-sm font-medium">Enable Advanced PYQ Year Tracking</div>
+                <div class="text-xs text-[var(--text-muted)]">Show Adv PYQ year range pill & Adv PYQ checkbox per chapter</div>
+              </div>
+              <input id="chk-adv-pyq" type="checkbox" class="tracker-check" />
+            </label>
+            <div class="grid grid-cols-2 gap-2.5 pt-1 border-t border-[var(--border-subtle)]">
+              <div>
+                <label class="block text-[11px] text-[var(--text-secondary)] mb-1">Weekly Goal (items)</label>
+                <input id="input-weekly-goal" type="number" min="1" max="500" value="25" class="w-full px-2.5 py-1.5 text-xs rounded-lg bg-[var(--bg-base)] border border-[var(--border-subtle)] text-[var(--text-primary)] outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-[var(--text-secondary)] mb-1">JEE Target (MM-DD)</label>
+                <input id="input-jee-date" type="text" value="01-21" placeholder="01-21" class="w-full px-2.5 py-1.5 text-xs rounded-lg bg-[var(--bg-base)] border border-[var(--border-subtle)] text-[var(--text-primary)] outline-none" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Local Storage Control -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-2">Local Browser Storage (No Cloud)</label>
+          <div class="elevated-card p-3 flex flex-wrap items-center justify-between gap-2">
+            <label class="flex items-center gap-2.5 text-xs cursor-pointer">
+              <input id="chk-local-save" type="checkbox" class="tracker-check" />
+              <span>Save progress in this browser's localStorage</span>
+            </label>
+            <div class="flex gap-2">
+              <button id="btn-export-json" type="button" class="header-btn text-xs">Export JSON</button>
+              <label class="header-btn text-xs cursor-pointer">
+                <span>Import JSON</span>
+                <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-5 flex justify-end pt-3 border-t border-[var(--border-subtle)]">
+        <button type="button" class="close-modal px-4 py-1.5 rounded-lg text-xs font-semibold text-white accent-bg cursor-pointer">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Remarks Modal -->
+  <div id="remarks-modal" class="modal-backdrop">
+    <div class="surface-card w-full max-w-lg p-5 shadow-2xl max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
+        <h3 class="text-base font-semibold">Study Remarks & Weak Areas</h3>
+        <button type="button" class="close-modal text-[var(--text-muted)] hover:text-[var(--text-primary)] text-lg leading-none cursor-pointer">&times;</button>
+      </div>
+      <div class="mt-3 flex gap-2">
+        <select id="remark-subject-select" class="px-2.5 py-2 text-xs rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-primary)] outline-none">
+          <option value="General">General</option>
+          <option value="Physics">Physics</option>
+          <option value="Chemistry">Chemistry</option>
+          <option value="Maths">Maths</option>
+        </select>
+        <input id="input-remark-text" type="text" placeholder="e.g. Revise Rotational Motion inertia theorems..." class="flex-1 px-3 py-2 text-sm rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-primary)] outline-none focus:border-[var(--accent)]" />
+        <button id="btn-add-remark" type="button" class="px-3.5 py-2 rounded-lg text-xs font-semibold text-white accent-bg cursor-pointer">Add</button>
+      </div>
+      <div id="remarks-list" class="mt-3 space-y-2 overflow-y-auto flex-1 pr-1"></div>
+    </div>
+  </div>
+
+  <!-- How to Use Modal -->
+  <div id="howto-modal" class="modal-backdrop">
+    <div class="surface-card w-full max-w-md p-5 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
+        <h3 class="text-base font-semibold">How to Use</h3>
+        <button type="button" class="close-modal text-[var(--text-muted)] hover:text-[var(--text-primary)] text-lg leading-none cursor-pointer">&times;</button>
+      </div>
+      <ul class="mt-3 space-y-2 text-xs sm:text-sm text-[var(--text-secondary)] list-disc pl-5">
+        <li>Check off <strong class="text-[var(--text-primary)]">Theory</strong>, <strong class="text-[var(--text-primary)]">PYQ</strong>, <strong class="text-[var(--text-primary)]">Revision</strong>, and book pills for each chapter.</li>
+        <li>Click <strong class="text-[var(--text-primary)]">+</strong> next to <em>Other Books</em> or the <strong class="text-[var(--text-primary)]">PYQ years</strong> pill on any subject to customize PYQ years and add/remove books.</li>
+        <li>Click the pencil icon next to any section (e.g. <em>Mechanics</em>) to add or remove chapters.</li>
+        <li>Open <strong class="text-[var(--text-primary)]">Settings</strong> (gear icon) to enable <strong class="text-[var(--text-primary)]">JEE Adv</strong> chapters &amp; Adv PYQ years, pick custom colors, or set a background image.</li>
+        <li>Use <strong class="text-[var(--text-primary)]">Not done</strong> to focus only on incomplete chapters, and watch your Pie Chart &amp; 7-Day Weekly Progress update live.</li>
+      </ul>
+      <div class="mt-5 flex justify-end">
+        <button type="button" class="close-modal px-4 py-1.5 rounded-lg text-xs font-semibold text-white accent-bg cursor-pointer">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="reset-modal" class="modal-backdrop">
+    <div class="surface-card w-full max-w-sm p-5 shadow-2xl">
+      <h3 class="text-base font-semibold">Reset all progress?</h3>
+      <p class="text-xs text-[var(--text-secondary)] mt-1.5">This clears all checked chapters, book pills, and weekly history. Your custom theme and chapter list will stay.</p>
+      <div class="mt-5 flex justify-end gap-2">
+        <button type="button" class="close-modal header-btn">Cancel</button>
+        <button id="btn-confirm-reset" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white cursor-pointer">Yes, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'jee_subject_tracker_v2';
+      const CONSENT_KEY = 'jee_tracker_storage_consent';
+
+      const DEFAULT_SYLLABUS = {
+        physics: {
+          name: 'Physics',
+          pyqYears: '2026 - 2019',
+          advPyqYears: '2025 - 2013',
+          books: [],
+          sections: [
+            { name: 'Mechanics', chapters: ['Kinematics', 'NLM & Friction', 'WPE & Circular Motion', 'Centre of Mass', 'Rotational Motion', 'Gravitation'] },
+            { name: 'Matter & Heat', chapters: ['Fluids', 'Properties of Matter', 'Thermal Properties of Matter', 'Thermodynamics', 'KTG'] },
+            { name: 'Oscillations & Waves', chapters: ['SHM', 'Strings & Sound'] },
+            { name: 'Electricity & Magnetism', chapters: ['Electrostatics', 'Capacitance', 'Current Electricity', 'Magnetic Effect of Current', 'Magnetic Effects of Matter', 'EMI', 'Alternating Current'] },
+            { name: 'Optics', chapters: ['Geometrical Optics', 'Wave Optics'] },
+            { name: 'Modern Physics', chapters: ['Atomic Physics', 'Dual Nature', 'Nuclear Physics', 'Semiconductor'] }
+          ]
+        },
+        chemistry: {
+          name: 'Chemistry',
+          pyqYears: '2026 - 2019',
+          advPyqYears: '2025 - 2013',
+          books: [],
+          sections: [
+            { name: 'Physical', chapters: ['Mole Concept', 'Atomic Structure', 'Liquid Solution', 'Electrochemistry', 'Chemical Kinetics', 'Chemical Equilibrium', 'Ionic Equilibrium', 'Redox & Equivalent Concept', 'Thermodynamics'] },
+            { name: 'Inorganic', chapters: ['Periodic Table', 'Chemical Bonding', 'Coordination', 'd & f-Block', 'p-Block', 'Salt Analysis'] },
+            { name: 'Organic', chapters: ['GOC', 'Isomerism', 'Hydrocarbon', 'Alkyl Halide', 'Alcohol, Phenol, Ethers', 'Aldehyde & Ketone', 'Carboxylic Acid & its Derivatives', 'Amines', 'Biomolecules'] },
+            { name: 'JEE Adv only', advOnly: true, chapters: ['Solid State', 'Surface Chemistry', 'Metallurgy', 's-Block & Hydrogen', 'Polymers', 'Practical Organic Chemistry'] }
+          ]
+        },
+        maths: {
+          name: 'Maths',
+          pyqYears: '2026 - 2019',
+          advPyqYears: '2025 - 2013',
+          books: [],
+          sections: [
+            { name: 'Algebra', chapters: ['Basic Maths & Sets', 'Quadratic Equations', 'Complex Numbers', 'Sequence & Series', 'Permutation & Combination', 'Binomial Theorem', 'Matrices', 'Determinants', 'Probability', 'Statistics'] },
+            { name: 'Calculus', chapters: ['Function', 'ITF', 'Limits', 'Continuity & Differentiability', 'Application of Derivatives', 'Indefinite Integration', 'Definite Integration', 'Area Under Curve', 'Differential Equations'] },
+            { name: 'Conics', chapters: ['Straight Lines', 'Circle', 'Parabola', 'Ellipse', 'Hyperbola'] },
+            { name: 'Vector, 3D & Trigonometry', chapters: ['Vector', '3D', 'Trigonometric Functions', 'Trigonometric Equations'] }
+          ]
+        }
+      };
+
+      const THEME_PRESETS = {
+        obsidian: {
+          bgBase: '#09090b', bgSurface: '#111114', bgElevated: '#18181c',
+          borderSubtle: '#27272a', borderStrong: '#3f3f46',
+          textPrimary: '#f4f4f5', textSecondary: '#a1a1aa', textMuted: '#71717a',
+          pillOffBg: '#1e1e24', pillOffBorder: '#32323a', pillOffText: '#a1a1aa',
+          accent: '#2563eb'
+        },
+        midnight: {
+          bgBase: '#070b18', bgSurface: '#0f1629', bgElevated: '#16203a',
+          borderSubtle: '#1e293b', borderStrong: '#334155',
+          textPrimary: '#f1f5f9', textSecondary: '#94a3b8', textMuted: '#64748b',
+          pillOffBg: '#17223b', pillOffBorder: '#293859', pillOffText: '#94a3b8',
+          accent: '#6366f1'
+        },
+        emerald: {
+          bgBase: '#060e0a', bgSurface: '#0c1812', bgElevated: '#13241b',
+          borderSubtle: '#1b3126', borderStrong: '#2c4c3c',
+          textPrimary: '#ecfdf5', textSecondary: '#a7f3d0', textMuted: '#6ee7b7',
+          pillOffBg: '#13261d', pillOffBorder: '#234233', pillOffText: '#a7f3d0',
+          accent: '#10b981'
+        },
+        light: {
+          bgBase: '#f1f5f9', bgSurface: '#ffffff', bgElevated: '#f8fafc',
+          borderSubtle: '#e2e8f0', borderStrong: '#cbd5e1',
+          textPrimary: '#0f172a', textSecondary: '#475569', textMuted: '#64748b',
+          pillOffBg: '#f1f5f9', pillOffBorder: '#cbd5e1', pillOffText: '#475569',
+          accent: '#2563eb'
+        }
+      };
+
+      function clone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function defaultState() {
+        return {
+          syllabus: clone(DEFAULT_SYLLABUS),
+          progress: {}, // key: `${subKey}::${secIdx}::${chapName}` -> { theory, pyq, advPyq, revision, books: {} }
+          activityLog: {}, // key: 'YYYY-MM-DD' -> integer net completions
+          remarks: [], // { id, subject, text, createdAt }
+          filterNotDone: false,
+          showAnalytics: true,
+          pieMode: 'overall',
+          settings: {
+            themePreset: 'obsidian',
+            accentColor: '#2563eb',
+            bgEnabled: false,
+            bgImage: '',
+            bgOpacity: 86,
+            bgBlur: 0,
+            enableAdvChapters: true,
+            enableAdvPyq: false,
+            weeklyGoal: 25,
+            jeeTargetMMDD: '01-21',
+            mockTargetMMDD: '01-01'
+          }
+        };
+      }
+
+      let storageAllowed = false;
+      let state = defaultState();
+      let pieChartInstance = null;
+      let weeklyChartInstance = null;
+      let activeSubjectModalKey = null;
+      let activeSectionModal = null;
+
+      function safeGetLocal(key) {
+        try { return localStorage.getItem(key); } catch (e) { return null; }
+      }
+      function safeSetLocal(key, val) {
+        try { localStorage.setItem(key, val); return true; } catch (e) { return false; }
+      }
+
+      function loadInitialState() {
+        const consent = safeGetLocal(CONSENT_KEY);
+        if (consent === 'yes') {
+          storageAllowed = true;
+          const raw = safeGetLocal(STORAGE_KEY);
+          if (raw) {
+            try {
+              const parsed = JSON.parse(raw);
+              const def = defaultState();
+              state = {
+                ...def,
+                ...parsed,
+                settings: { ...def.settings, ...(parsed.settings || {}) }
+              };
+              if (!state._clearedDefaultBooks && state.syllabus) {
+                Object.keys(state.syllabus).forEach((k) => {
+                  if (Array.isArray(state.syllabus[k].books)) {
+                    state.syllabus[k].books = state.syllabus[k].books.filter(
+                      (b) => b !== 'cengage' && b !== 'n awasti'
+                    );
+                  }
+                });
+                state._clearedDefaultBooks = true;
+              }
+            } catch (e) {
+              state = defaultState();
+            }
+          }
+        } else if (consent === 'no') {
+          storageAllowed = false;
+        } else {
+          document.getElementById('storage-consent-banner').classList.remove('hidden');
+        }
+      }
+
+      function persistState() {
+        if (!storageAllowed) return;
+        safeSetLocal(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      function updateStorageUI() {
+        const dot = document.getElementById('storage-dot');
+        const label = document.getElementById('storage-label');
+        const chk = document.getElementById('chk-local-save');
+        if (storageAllowed) {
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+          label.textContent = 'Saved on this device';
+          if (chk) chk.checked = true;
+        } else {
+          dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+          label.textContent = 'Session only';
+          if (chk) chk.checked = false;
+        }
+      }
+
+      function hexToRgba(hex, alpha) {
+        const clean = hex.replace('#', '');
+        const r = parseInt(clean.substring(0, 2), 16) || 37;
+        const g = parseInt(clean.substring(2, 4), 16) || 99;
+        const b = parseInt(clean.substring(4, 6), 16) || 235;
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      }
+
+      function darkenHex(hex, amount) {
+        const clean = hex.replace('#', '');
+        const r = Math.max(0, (parseInt(clean.substring(0, 2), 16) || 37) - amount);
+        const g = Math.max(0, (parseInt(clean.substring(2, 4), 16) || 99) - amount);
+        const b = Math.max(0, (parseInt(clean.substring(4, 6), 16) || 235) - amount);
+        return '#' + [r, g, b].map(x => x.toString(16).padStart(2, '0')).join('');
+      }
+
+      function applyTheme() {
+        const s = state.settings;
+        const preset = THEME_PRESETS[s.themePreset] || THEME_PRESETS.obsidian;
+        const root = document.documentElement.style;
+        const accent = s.accentColor || preset.accent;
+
+        root.setProperty('--bg-base', preset.bgBase);
+        root.setProperty('--bg-surface', preset.bgSurface);
+        root.setProperty('--bg-elevated', preset.bgElevated);
+        root.setProperty('--border-subtle', preset.borderSubtle);
+        root.setProperty('--border-strong', preset.borderStrong);
+        root.setProperty('--text-primary', preset.textPrimary);
+        root.setProperty('--text-secondary', preset.textSecondary);
+        root.setProperty('--text-muted', preset.textMuted);
+        root.setProperty('--pill-off-bg', preset.pillOffBg);
+        root.setProperty('--pill-off-border', preset.pillOffBorder);
+        root.setProperty('--pill-off-text', preset.pillOffText);
+        root.setProperty('--accent', accent);
+        root.setProperty('--accent-hover', darkenHex(accent, 22));
+        root.setProperty('--accent-text', s.themePreset === 'light' ? accent : accent);
+        root.setProperty('--accent-soft', hexToRgba(accent, 0.16));
+        root.setProperty('--bg-overlay-opacity', (s.bgOpacity / 100).toFixed(2));
+        root.setProperty('--bg-blur', `${s.bgBlur}px`);
+
+        const bgLayer = document.getElementById('bg-image-layer');
+        const ovLayer = document.getElementById('bg-overlay-layer');
+        if (s.bgEnabled && s.bgImage) {
+          bgLayer.style.backgroundImage = `url("${s.bgImage}")`;
+          bgLayer.style.display = 'block';
+          ovLayer.style.display = 'block';
+        } else {
+          bgLayer.style.display = 'none';
+          ovLayer.style.display = 'none';
+        }
+      }
+
+      function todayISO(offsetDays = 0) {
+        const d = new Date();
+        d.setDate(d.getDate() + offsetDays);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function nextDateForMMDD(mmdd) {
+        const parts = (mmdd || '').split('-');
+        const m = parseInt(parts[0], 10) || 1;
+        const d = parseInt(parts[1], 10) || 21;
+        const now = new Date();
+        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        let target = new Date(now.getFullYear(), m - 1, d);
+        if (target < todayStart) {
+          target = new Date(now.getFullYear() + 1, m - 1, d);
+        }
+        const diffMs = target - todayStart;
+        return {
+          days: Math.ceil(diffMs / (1000 * 60 * 60 * 24)),
+          dateObj: target
+        };
+      }
+
+      function updateCountdowns() {
+        const jee = nextDateForMMDD(state.settings.jeeTargetMMDD || '01-21');
+        const mock = nextDateForMMDD(state.settings.mockTargetMMDD || '01-01');
+        const fmt = (dt) => dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+        document.getElementById('days-jee').textContent = jee.days;
+        document.getElementById('date-jee-label').textContent = `Target: ${fmt(jee.dateObj)}`;
+
+        if (mock.days === 0) {
+          document.getElementById('days-mock').textContent = 'Today!';
+          document.getElementById('days-mock-unit').textContent = '';
+        } else {
+          document.getElementById('days-mock').textContent = mock.days;
+          document.getElementById('days-mock-unit').textContent = 'days';
+        }
+        document.getElementById('date-mock-label').textContent = `Target: ${fmt(mock.dateObj)}`;
+      }
+
+      function getChapterKey(subKey, secName, chapName) {
+        return `${subKey}::${secName}::${chapName}`;
+      }
+
+      function getChapterProgress(key) {
+        if (!state.progress[key]) {
+          state.progress[key] = { theory: false, pyq: false, advPyq: false, revision: false, books: {} };
+        }
+        return state.progress[key];
+      }
+
+      function computeStats() {
+        let totalTasks = 0;
+        let doneTasks = 0;
+        const subjectStats = {};
+        const categoryStats = {
+          theory: { done: 0, total: 0 },
+          pyq: { done: 0, total: 0 },
+          revision: { done: 0, total: 0 },
+          books: { done: 0, total: 0 }
+        };
+
+        Object.keys(state.syllabus).forEach((subKey) => {
+          const sub = state.syllabus[subKey];
+          let subTotal = 0;
+          let subDone = 0;
+
+          sub.sections.forEach((sec) => {
+            if (sec.advOnly && !state.settings.enableAdvChapters) return;
+            sec.chapters.forEach((chap) => {
+              const p = getChapterProgress(getChapterKey(subKey, sec.name, chap));
+              const coreKeys = state.settings.enableAdvPyq ? ['theory', 'pyq', 'advPyq', 'revision'] : ['theory', 'pyq', 'revision'];
+              coreKeys.forEach((k) => {
+                subTotal++;
+                totalTasks++;
+                const catKey = k === 'advPyq' ? 'pyq' : k;
+                categoryStats[catKey].total++;
+                if (p[k]) {
+                  subDone++;
+                  doneTasks++;
+                  categoryStats[catKey].done++;
+                }
+              });
+              sub.books.forEach((b) => {
+                subTotal++;
+                totalTasks++;
+                categoryStats.books.total++;
+                if (p.books && p.books[b]) {
+                  subDone++;
+                  doneTasks++;
+                  categoryStats.books.done++;
+                }
+              });
+            });
+          });
+
+          subjectStats[subKey] = {
+            name: sub.name,
+            done: subDone,
+            total: subTotal,
+            pct: subTotal > 0 ? Math.round((subDone / subTotal) * 100) : 0
+          };
+        });
+
+        return {
+          totalTasks,
+          doneTasks,
+          overallPct: totalTasks > 0 ? Math.round((doneTasks / totalTasks) * 100) : 0,
+          subjectStats,
+          categoryStats
+        };
+      }
+
+      function isChapterComplete(subKey, secName, chapName) {
+        const sub = state.syllabus[subKey];
+        const p = getChapterProgress(getChapterKey(subKey, secName, chapName));
+        if (!p.theory || !p.pyq || !p.revision) return false;
+        if (state.settings.enableAdvPyq && !p.advPyq) return false;
+        for (const b of sub.books) {
+          if (!p.books || !p.books[b]) return false;
+        }
+        return true;
+      }
+
+      function recordActivity(delta) {
+        const key = todayISO(0);
+        const cur = state.activityLog[key] || 0;
+        state.activityLog[key] = Math.max(0, cur + delta);
+      }
+
+      function renderSubjects() {
+        const grid = document.getElementById('subjects-grid');
+        grid.innerHTML = '';
+        const stats = computeStats();
+
+        document.getElementById('overall-pct').textContent = `${stats.overallPct}%`;
+        document.getElementById('overall-bar').style.width = `${stats.overallPct}%`;
+        document.getElementById('total-checked-ratio').textContent = `${stats.doneTasks} / ${stats.totalTasks}`;
+
+        Object.keys(state.syllabus).forEach((subKey) => {
+          const sub = state.syllabus[subKey];
+          const sStat = stats.subjectStats[subKey];
+          const card = document.createElement('section');
+          card.className = 'surface-card p-3.5 sm:p-4 flex flex-col';
+
+          // Subject Header
+          const headerHtml = `
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[var(--border-subtle)]">
+              <div class="flex items-baseline gap-2">
+                <h2 class="text-base sm:text-lg font-bold">${sub.name}</h2>
+                <span class="text-sm font-bold accent-text">${sStat.pct}%</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" data-action="edit-subject" data-sub="${subKey}" class="text-[11px] px-2.5 py-1 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--accent)] flex items-center gap-1 cursor-pointer">
+                  <span>+ Add Books</span>
+                </button>
+                <button type="button" data-action="edit-subject" data-sub="${subKey}" class="text-[11px] px-2.5 py-1 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--accent)] flex items-center gap-1 cursor-pointer">
+                  <span>PYQ years: ${sub.pyqYears}</span>
+                  <span>&#9998;</span>
+                </button>
+                ${state.settings.enableAdvPyq ? `
+                  <button type="button" data-action="edit-subject" data-sub="${subKey}" class="text-[11px] px-2.5 py-1 rounded-full bg-[var(--accent-soft)] border border-[var(--accent)]/40 accent-text flex items-center gap-1 cursor-pointer">
+                    <span>Adv: ${sub.advPyqYears || '2025 - 2013'}</span>
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          `;
+
+          // Column Headers (No Module!)
+          const colHeadHtml = `
+            <div class="grid items-center gap-1.5 py-2 text-[11px] font-medium text-[var(--text-muted)] border-b border-[var(--border-subtle)]/60" style="grid-template-columns: minmax(110px, 1.3fr) repeat(${state.settings.enableAdvPyq ? 4 : 3}, 38px) minmax(80px, 1fr);">
+              <div>Chapter</div>
+              <div class="text-center">Theory</div>
+              <div class="text-center">PYQ</div>
+              ${state.settings.enableAdvPyq ? '<div class="text-center">Adv</div>' : ''}
+              <div class="text-center">Rev</div>
+              <div class="flex items-center justify-end gap-1">
+                <span>Books</span>
+                <button type="button" data-action="edit-subject" data-sub="${subKey}" title="Add/Manage Books & PYQ Years" class="w-4 h-4 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-strong)] text-[var(--text-primary)] flex items-center justify-center text-[11px] leading-none hover:border-[var(--accent)] cursor-pointer">+</button>
+              </div>
+            </div>
+          `;
+
+          let sectionsHtml = '';
+          sub.sections.forEach((sec, secIdx) => {
+            if (sec.advOnly && !state.settings.enableAdvChapters) return;
+
+            const visibleChapters = sec.chapters.filter((chap) => {
+              if (!state.filterNotDone) return true;
+              return !isChapterComplete(subKey, sec.name, chap);
+            });
+
+            if (state.filterNotDone && visibleChapters.length === 0) return;
+
+            sectionsHtml += `
+              <div class="mt-3">
+                <div class="flex items-center justify-between mb-1">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-xs font-semibold accent-text">${sec.name}</span>
+                    <button type="button" data-action="edit-section" data-sub="${subKey}" data-sec="${secIdx}" title="Add or edit chapters" class="text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer">&#9998;</button>
+                  </div>
+                  ${sec.advOnly ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400">Adv Only</span>' : ''}
+                </div>
+                <div class="divide-y divide-[var(--border-subtle)]/40">
+            `;
+
+            visibleChapters.forEach((chap) => {
+              const key = getChapterKey(subKey, sec.name, chap);
+              const p = getChapterProgress(key);
+              const booksHtml = sub.books.map((b) => {
+                const isOn = !!(p.books && p.books[b]);
+                return `<button type="button" data-action="toggle-book" data-key="${encodeURIComponent(key)}" data-book="${encodeURIComponent(b)}" class="book-pill ${isOn ? 'active' : ''}">${escapeHtml(b)}</button>`;
+              }).join('');
+
+              sectionsHtml += `
+                <div class="grid items-center gap-1.5 py-1.5 text-xs hover:bg-white/[0.02] rounded" style="grid-template-columns: minmax(110px, 1.3fr) repeat(${state.settings.enableAdvPyq ? 4 : 3}, 38px) minmax(80px, 1fr);">
+                  <div class="truncate pr-1 text-[var(--text-primary)]" title="${escapeHtml(chap)}">${escapeHtml(chap)}</div>
+                  <div class="flex justify-center"><input type="checkbox" data-action="toggle-core" data-key="${encodeURIComponent(key)}" data-field="theory" class="tracker-check" ${p.theory ? 'checked' : ''} /></div>
+                  <div class="flex justify-center"><input type="checkbox" data-action="toggle-core" data-key="${encodeURIComponent(key)}" data-field="pyq" class="tracker-check" ${p.pyq ? 'checked' : ''} /></div>
+                  ${state.settings.enableAdvPyq ? `<div class="flex justify-center"><input type="checkbox" data-action="toggle-core" data-key="${encodeURIComponent(key)}" data-field="advPyq" class="tracker-check" ${p.advPyq ? 'checked' : ''} /></div>` : ''}
+                  <div class="flex justify-center"><input type="checkbox" data-action="toggle-core" data-key="${encodeURIComponent(key)}" data-field="revision" class="tracker-check" ${p.revision ? 'checked' : ''} /></div>
+                  <div class="flex flex-wrap justify-end gap-1">${booksHtml}</div>
+                </div>
+              `;
+            });
+
+            sectionsHtml += `</div></div>`;
+          });
+
+          if (!sectionsHtml) {
+            sectionsHtml = `<p class="text-xs text-[var(--text-muted)] py-6 text-center">All chapters in ${sub.name} are completed!</p>`;
+          }
+
+          card.innerHTML = headerHtml + colHeadHtml + `<div>${sectionsHtml}</div>`;
+          grid.appendChild(card);
+        });
+
+        renderCharts(stats);
+      }
+
+      function renderCharts(stats) {
+        const panel = document.getElementById('analytics-panel');
+        if (!state.showAnalytics) {
+          panel.classList.add('hidden');
+          return;
+        }
+        panel.classList.remove('hidden');
+
+        // Weekly stats
+        let weeklySum = 0;
+        const labels = [];
+        const values = [];
+        for (let i = 6; i >= 0; i--) {
+          const iso = todayISO(-i);
+          const d = new Date();
+          d.setDate(d.getDate() - i);
+          labels.push(d.toLocaleDateString('en-US', { weekday: 'short' }));
+          const v = state.activityLog[iso] || 0;
+          values.push(v);
+          weeklySum += v;
+        }
+
+        const goal = Math.max(1, parseInt(state.settings.weeklyGoal, 10) || 25);
+        const goalPct = Math.min(100, Math.round((weeklySum / goal) * 100));
+        document.getElementById('weekly-done-count').textContent = weeklySum;
+        document.getElementById('weekly-goal-label').textContent = goal;
+        document.getElementById('weekly-goal-pct').textContent = `${goalPct}%`;
+        document.getElementById('weekly-goal-bar').style.width = `${goalPct}%`;
+
+        const accent = state.settings.accentColor || '#2563eb';
+        const textColor = getComputedStyle(document.documentElement).getPropertyValue('--text-secondary').trim() || '#a1a1aa';
+        const gridColor = getComputedStyle(document.documentElement).getPropertyValue('--border-subtle').trim() || '#27272a';
+
+        // Pie / Doughnut Chart
+        const pieCtx = document.getElementById('pieChart').getContext('2d');
+        let pieLabels = [];
+        let pieData = [];
+        let pieColors = [];
+
+        if (state.pieMode === 'overall') {
+          pieLabels = ['Completed', 'Remaining'];
+          pieData = [stats.doneTasks, Math.max(0, stats.totalTasks - stats.doneTasks)];
+          pieColors = [accent, '#27272a'];
+        } else if (state.pieMode === 'subjects') {
+          pieLabels = ['Physics', 'Chemistry', 'Maths'];
+          pieData = [
+            stats.subjectStats.physics.done,
+            stats.subjectStats.chemistry.done,
+            stats.subjectStats.maths.done
+          ];
+          if (pieData.every(v => v === 0)) {
+            pieLabels = ['No items checked yet'];
+            pieData = [1];
+            pieColors = ['#27272a'];
+          } else {
+            pieColors = [accent, '#10b981', '#f59e0b'];
+          }
+        } else {
+          pieLabels = ['Theory', 'PYQ', 'Revision', 'Books'];
+          pieData = [
+            stats.categoryStats.theory.done,
+            stats.categoryStats.pyq.done,
+            stats.categoryStats.revision.done,
+            stats.categoryStats.books.done
+          ];
+          if (pieData.every(v => v === 0)) {
+            pieLabels = ['No items checked yet'];
+            pieData = [1];
+            pieColors = ['#27272a'];
+          } else {
+            pieColors = [accent, '#8b5cf6', '#10b981', '#f59e0b'];
+          }
+        }
+
+        if (pieChartInstance) pieChartInstance.destroy();
+        pieChartInstance = new Chart(pieCtx, {
+          type: 'doughnut',
+          data: {
+            labels: pieLabels,
+            datasets: [{
+              data: pieData,
+              backgroundColor: pieColors,
+              borderColor: 'transparent',
+              hoverOffset: 4
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '62%',
+            plugins: {
+              legend: {
+                position: 'right',
+                labels: { color: textColor, boxWidth: 11, font: { size: 11, family: 'Inter' } }
+              }
+            }
+          }
+        });
+
+        // Weekly Bar Chart
+        const weekCtx = document.getElementById('weeklyChart').getContext('2d');
+        if (weeklyChartInstance) weeklyChartInstance.destroy();
+        weeklyChartInstance = new Chart(weekCtx, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [{
+              label: 'Completed',
+              data: values,
+              backgroundColor: accent,
+              borderRadius: 6,
+              maxBarThickness: 28
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false }
+            },
+            scales: {
+              x: {
+                grid: { display: false },
+                ticks: { color: textColor, font: { size: 11 } }
+              },
+              y: {
+                beginAtZero: true,
+                suggestedMax: 5,
+                grid: { color: gridColor },
+                ticks: { color: textColor, stepSize: 1, font: { size: 11 } }
+              }
+            }
+          }
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function openModal(id) {
+        document.getElementById(id).classList.add('open');
+      }
+      function closeAllModals() {
+        document.querySelectorAll('.modal-backdrop').forEach(el => el.classList.remove('open'));
+      }
+
+      // Subject Modal (Books & PYQ Years)
+      function openSubjectModal(subKey) {
+        activeSubjectModalKey = subKey;
+        const sub = state.syllabus[subKey];
+        document.getElementById('subject-modal-title').textContent = `${sub.name} — Books & PYQ Years`;
+        document.getElementById('input-pyq-years').value = sub.pyqYears || '';
+        const advWrap = document.getElementById('adv-pyq-field-wrap');
+        if (state.settings.enableAdvPyq) {
+          advWrap.classList.remove('hidden');
+          document.getElementById('input-adv-pyq-years').value = sub.advPyqYears || '2025 - 2013';
+        } else {
+          advWrap.classList.add('hidden');
+        }
+        renderSubjectBooksModalList();
+        openModal('subject-modal');
+      }
+
+      function renderSubjectBooksModalList() {
+        const sub = state.syllabus[activeSubjectModalKey];
+        const container = document.getElementById('subject-books-list');
+        if (!sub.books.length) {
+          container.innerHTML = '<span class="text-xs text-[var(--text-muted)]">No books added yet.</span>';
+          return;
+        }
+        container.innerHTML = sub.books.map((b, idx) => `
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-[var(--bg-elevated)] border border-[var(--border-strong)]">
+            <span>${escapeHtml(b)}</span>
+            <button type="button" data-remove-book="${idx}" class="text-rose-400 hover:text-rose-300 font-bold cursor-pointer">&times;</button>
+          </span>
+        `).join('');
+      }
+
+      // Section Modal (Chapters)
+      function renderSectionBooksList() {
+        if (!activeSectionModal) return;
+        const sub = state.syllabus[activeSectionModal.subKey];
+        document.getElementById('section-modal-sub-name').textContent = sub.name;
+        const container = document.getElementById('section-books-list');
+        if (!sub.books.length) {
+          container.innerHTML = '<span class="text-xs text-[var(--text-muted)]">No books added yet.</span>';
+          return;
+        }
+        container.innerHTML = sub.books.map((b, idx) => `
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-[var(--bg-elevated)] border border-[var(--border-strong)]">
+            <span>${escapeHtml(b)}</span>
+            <button type="button" data-sec-remove-book="${idx}" class="text-rose-400 hover:text-rose-300 font-bold cursor-pointer">&times;</button>
+          </span>
+        `).join('');
+      }
+
+      function openSectionModal(subKey, secIdx) {
+        activeSectionModal = { subKey, secIdx: parseInt(secIdx, 10) };
+        const sec = state.syllabus[subKey].sections[activeSectionModal.secIdx];
+        document.getElementById('section-modal-title').textContent = `${state.syllabus[subKey].name} · ${sec.name}`;
+        renderSectionBooksList();
+        renderSectionChaptersList();
+        openModal('section-modal');
+      }
+
+      function renderSectionChaptersList() {
+        const { subKey, secIdx } = activeSectionModal;
+        const sec = state.syllabus[subKey].sections[secIdx];
+        const list = document.getElementById('section-chapters-list');
+        list.innerHTML = sec.chapters.map((c, i) => `
+          <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[var(--bg-elevated)] text-xs">
+            <span>${escapeHtml(c)}</span>
+            <button type="button" data-remove-chap="${i}" class="text-rose-400 hover:text-rose-300 cursor-pointer">Remove</button>
+          </div>
+        `).join('');
+      }
+
+      // Remarks Modal
+      function renderRemarks() {
+        const badge = document.getElementById('remarks-count-badge');
+        if (state.remarks.length > 0) {
+          badge.textContent = state.remarks.length;
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+        const list = document.getElementById('remarks-list');
+        if (!state.remarks.length) {
+          list.innerHTML = '<p class="text-xs text-[var(--text-muted)] text-center py-6">No remarks yet. Add weak topics or reminders above.</p>';
+          return;
+        }
+        list.innerHTML = state.remarks.map((r) => `
+          <div class="elevated-card p-2.5 flex items-start justify-between gap-2 text-xs">
+            <div>
+              <span class="inline-block px-1.5 py-0.5 rounded bg-[var(--accent-soft)] accent-text font-medium mr-1.5">${escapeHtml(r.subject)}</span>
+              <span class="text-[var(--text-primary)]">${escapeHtml(r.text)}</span>
+            </div>
+            <button type="button" data-delete-remark="${r.id}" class="text-rose-400 hover:text-rose-300 shrink-0 cursor-pointer">&times;</button>
+          </div>
+        `).join('');
+      }
+
+      function syncSettingsInputs() {
+        const s = state.settings;
+        document.getElementById('input-accent-color').value = s.accentColor || '#2563eb';
+        document.getElementById('toggle-bg-enabled').checked = !!s.bgEnabled;
+        document.getElementById('input-bg-opacity').value = s.bgOpacity;
+        document.getElementById('bg-opacity-val').textContent = `${s.bgOpacity}%`;
+        document.getElementById('input-bg-blur').value = s.bgBlur;
+        document.getElementById('bg-blur-val').textContent = `${s.bgBlur}px`;
+        document.getElementById('chk-adv-chapters').checked = !!s.enableAdvChapters;
+        document.getElementById('chk-adv-pyq').checked = !!s.enableAdvPyq;
+        document.getElementById('input-weekly-goal').value = s.weeklyGoal || 25;
+        document.getElementById('input-jee-date').value = s.jeeTargetMMDD || '01-21';
+        document.getElementById('pie-mode-select').value = state.pieMode || 'overall';
+        updateStorageUI();
+      }
+
+      // Event Delegation for Subject Grid
+      document.getElementById('subjects-grid').addEventListener('click', (e) => {
+        const target = e.target.closest('[data-action]');
+        if (!target) return;
+        const action = target.dataset.action;
+
+        if (action === 'edit-subject') {
+          openSubjectModal(target.dataset.sub);
+        } else if (action === 'edit-section') {
+          openSectionModal(target.dataset.sub, target.dataset.sec);
+        } else if (action === 'toggle-book') {
+          const key = decodeURIComponent(target.dataset.key);
+          const book = decodeURIComponent(target.dataset.book);
+          const p = getChapterProgress(key);
+          if (!p.books) p.books = {};
+          p.books[book] = !p.books[book];
+          recordActivity(p.books[book] ? 1 : -1);
+          persistState();
+          renderSubjects();
+        }
+      });
+
+      document.getElementById('subjects-grid').addEventListener('change', (e) => {
+        const target = e.target.closest('[data-action="toggle-core"]');
+        if (!target) return;
+        const key = decodeURIComponent(target.dataset.key);
+        const field = target.dataset.field;
+        const p = getChapterProgress(key);
+        p[field] = target.checked;
+        recordActivity(target.checked ? 1 : -1);
+        persistState();
+        renderSubjects();
+      });
+
+      // Consent Banner
+      document.getElementById('btn-consent-accept').addEventListener('click', () => {
+        storageAllowed = true;
+        safeSetLocal(CONSENT_KEY, 'yes');
+        persistState();
+        document.getElementById('storage-consent-banner').classList.add('hidden');
+        updateStorageUI();
+      });
+
+      document.getElementById('btn-consent-decline').addEventListener('click', () => {
+        storageAllowed = false;
+        safeSetLocal(CONSENT_KEY, 'no');
+        document.getElementById('storage-consent-banner').classList.add('hidden');
+        updateStorageUI();
+      });
+
+      document.getElementById('btn-storage-pill').addEventListener('click', () => {
+        syncSettingsInputs();
+        openModal('settings-modal');
+      });
+
+      // Header Buttons
+      document.getElementById('btn-toggle-analytics').addEventListener('click', (e) => {
+        state.showAnalytics = !state.showAnalytics;
+        e.currentTarget.classList.toggle('active-filter', state.showAnalytics);
+        persistState();
+        renderCharts(computeStats());
+      });
+
+      document.getElementById('btn-not-done').addEventListener('click', (e) => {
+        state.filterNotDone = !state.filterNotDone;
+        e.currentTarget.classList.toggle('active-filter', state.filterNotDone);
+        persistState();
+        renderSubjects();
+      });
+
+      document.getElementById('btn-how-to-use').addEventListener('click', () => openModal('howto-modal'));
+      document.getElementById('btn-remarks').addEventListener('click', () => {
+        renderRemarks();
+        openModal('remarks-modal');
+      });
+      document.getElementById('btn-reset').addEventListener('click', () => openModal('reset-modal'));
+      document.getElementById('btn-settings').addEventListener('click', () => {
+        syncSettingsInputs();
+        openModal('settings-modal');
+      });
+
+      document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+        state.progress = {};
+        state.activityLog = {};
+        persistState();
+        closeAllModals();
+        renderSubjects();
+      });
+
+      // Pie Mode
+      document.getElementById('pie-mode-select').addEventListener('change', (e) => {
+        state.pieMode = e.target.value;
+        persistState();
+        renderCharts(computeStats());
+      });
+
+      // Subject Modal Actions
+      document.getElementById('btn-add-book').addEventListener('click', () => {
+        const input = document.getElementById('input-new-book');
+        const val = input.value.trim();
+        if (!val || !activeSubjectModalKey) return;
+        const books = state.syllabus[activeSubjectModalKey].books;
+        if (!books.includes(val)) books.push(val);
+        input.value = '';
+        renderSubjectBooksModalList();
+      });
+
+      document.getElementById('subject-books-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-remove-book]');
+        if (!btn) return;
+        const idx = parseInt(btn.dataset.removeBook, 10);
+        state.syllabus[activeSubjectModalKey].books.splice(idx, 1);
+        renderSubjectBooksModalList();
+      });
+
+      document.getElementById('btn-save-subject-modal').addEventListener('click', () => {
+        if (!activeSubjectModalKey) return;
+        const sub = state.syllabus[activeSubjectModalKey];
+        sub.pyqYears = document.getElementById('input-pyq-years').value.trim() || '2026 - 2019';
+        if (state.settings.enableAdvPyq) {
+          sub.advPyqYears = document.getElementById('input-adv-pyq-years').value.trim() || '2025 - 2013';
+        }
+        persistState();
+        closeAllModals();
+        renderSubjects();
+      });
+
+      // Section Modal Actions
+      document.getElementById('btn-section-add-book').addEventListener('click', () => {
+        const input = document.getElementById('input-section-new-book');
+        const val = input.value.trim();
+        if (!val || !activeSectionModal) return;
+        const books = state.syllabus[activeSectionModal.subKey].books;
+        if (!books.includes(val)) books.push(val);
+        input.value = '';
+        persistState();
+        renderSectionBooksList();
+        renderSubjects();
+      });
+
+      document.getElementById('section-books-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-sec-remove-book]');
+        if (!btn || !activeSectionModal) return;
+        const idx = parseInt(btn.dataset.secRemoveBook, 10);
+        state.syllabus[activeSectionModal.subKey].books.splice(idx, 1);
+        persistState();
+        renderSectionBooksList();
+        renderSubjects();
+      });
+
+      document.getElementById('btn-add-chapter').addEventListener('click', () => {
+        const input = document.getElementById('input-new-chapter');
+        const val = input.value.trim();
+        if (!val || !activeSectionModal) return;
+        const sec = state.syllabus[activeSectionModal.subKey].sections[activeSectionModal.secIdx];
+        if (!sec.chapters.includes(val)) sec.chapters.push(val);
+        input.value = '';
+        persistState();
+        renderSectionChaptersList();
+        renderSubjects();
+      });
+
+      document.getElementById('section-chapters-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-remove-chap]');
+        if (!btn) return;
+        const idx = parseInt(btn.dataset.removeChap, 10);
+        state.syllabus[activeSectionModal.subKey].sections[activeSectionModal.secIdx].chapters.splice(idx, 1);
+        persistState();
+        renderSectionChaptersList();
+        renderSubjects();
+      });
+
+      // Remarks Actions
+      document.getElementById('btn-add-remark').addEventListener('click', () => {
+        const input = document.getElementById('input-remark-text');
+        const text = input.value.trim();
+        if (!text) return;
+        state.remarks.unshift({
+          id: Date.now(),
+          subject: document.getElementById('remark-subject-select').value,
+          text
+        });
+        input.value = '';
+        persistState();
+        renderRemarks();
+      });
+
+      document.getElementById('remarks-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-delete-remark]');
+        if (!btn) return;
+        const id = Number(btn.dataset.deleteRemark);
+        state.remarks = state.remarks.filter(r => r.id !== id);
+        persistState();
+        renderRemarks();
+      });
+
+      // Settings Actions
+      document.querySelectorAll('.theme-preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const presetKey = btn.dataset.themePreset;
+          state.settings.themePreset = presetKey;
+          state.settings.accentColor = THEME_PRESETS[presetKey].accent;
+          document.getElementById('input-accent-color').value = state.settings.accentColor;
+          applyTheme();
+          persistState();
+          renderCharts(computeStats());
+        });
+      });
+
+      document.querySelectorAll('.accent-swatch').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.settings.accentColor = btn.dataset.accent;
+          document.getElementById('input-accent-color').value = state.settings.accentColor;
+          applyTheme();
+          persistState();
+          renderCharts(computeStats());
+        });
+      });
+
+      document.getElementById('input-accent-color').addEventListener('input', (e) => {
+        state.settings.accentColor = e.target.value;
+        applyTheme();
+        persistState();
+        renderCharts(computeStats());
+      });
+
+      document.getElementById('toggle-bg-enabled').addEventListener('change', (e) => {
+        state.settings.bgEnabled = e.target.checked;
+        applyTheme();
+        persistState();
+      });
+
+      document.getElementById('input-bg-file').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          state.settings.bgImage = reader.result;
+          state.settings.bgEnabled = true;
+          document.getElementById('toggle-bg-enabled').checked = true;
+          applyTheme();
+          persistState();
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('input-bg-url').addEventListener('change', (e) => {
+        const url = e.target.value.trim();
+        if (!url) return;
+        state.settings.bgImage = url;
+        state.settings.bgEnabled = true;
+        document.getElementById('toggle-bg-enabled').checked = true;
+        applyTheme();
+        persistState();
+      });
+
+      document.getElementById('btn-clear-bg').addEventListener('click', () => {
+        state.settings.bgImage = '';
+        state.settings.bgEnabled = false;
+        document.getElementById('toggle-bg-enabled').checked = false;
+        document.getElementById('input-bg-url').value = '';
+        applyTheme();
+        persistState();
+      });
+
+      document.getElementById('input-bg-opacity').addEventListener('input', (e) => {
+        state.settings.bgOpacity = parseInt(e.target.value, 10);
+        document.getElementById('bg-opacity-val').textContent = `${state.settings.bgOpacity}%`;
+        applyTheme();
+        persistState();
+      });
+
+      document.getElementById('input-bg-blur').addEventListener('input', (e) => {
+        state.settings.bgBlur = parseInt(e.target.value, 10);
+        document.getElementById('bg-blur-val').textContent = `${state.settings.bgBlur}px`;
+        applyTheme();
+        persistState();
+      });
+
+      document.getElementById('chk-adv-chapters').addEventListener('change', (e) => {
+        state.settings.enableAdvChapters = e.target.checked;
+        persistState();
+        renderSubjects();
+      });
+
+      document.getElementById('chk-adv-pyq').addEventListener('change', (e) => {
+        state.settings.enableAdvPyq = e.target.checked;
+        persistState();
+        renderSubjects();
+      });
+
+      document.getElementById('input-weekly-goal').addEventListener('change', (e) => {
+        state.settings.weeklyGoal = Math.max(1, parseInt(e.target.value, 10) || 25);
+        persistState();
+        renderCharts(computeStats());
+      });
+
+      document.getElementById('input-jee-date').addEventListener('change', (e) => {
+        state.settings.jeeTargetMMDD = e.target.value.trim() || '01-21';
+        persistState();
+        updateCountdowns();
+      });
+
+      document.getElementById('chk-local-save').addEventListener('change', (e) => {
+        storageAllowed = e.target.checked;
+        safeSetLocal(CONSENT_KEY, storageAllowed ? 'yes' : 'no');
+        if (storageAllowed) {
+          persistState();
+          document.getElementById('storage-consent-banner').classList.add('hidden');
+        }
+        updateStorageUI();
+      });
+
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `jee-tracker-backup-${todayISO(0)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById('input-import-json').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const imported = JSON.parse(reader.result);
+            if (imported && imported.syllabus && imported.progress) {
+              state = { ...defaultState(), ...imported };
+              persistState();
+              applyTheme();
+              updateCountdowns();
+              renderRemarks();
+              renderSubjects();
+              syncSettingsInputs();
+            }
+          } catch (err) {
+            // ignore invalid JSON
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      // Close modals on backdrop or close button
+      document.querySelectorAll('.close-modal').forEach((btn) => {
+        btn.addEventListener('click', closeAllModals);
+      });
+      document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
+        backdrop.addEventListener('click', (e) => {
+          if (e.target === backdrop) closeAllModals();
+        });
+      });
+
+      // Init
+      loadInitialState();
+      applyTheme();
+      updateStorageUI();
+      updateCountdowns();
+      renderRemarks();
+      if (!state.showAnalytics) {
+        document.getElementById('btn-toggle-analytics').classList.remove('active-filter');
+      }
+      if (state.filterNotDone) {
+        document.getElementById('btn-not-done').classList.add('active-filter');
+      }
+      renderSubjects();
+    })();
+  </script>
+</body>
+</html>

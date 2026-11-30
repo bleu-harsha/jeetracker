@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JEE Subject Tracker</title>
+  <title>JEE Tracker</title>
+  <link rel="icon" type="image/jpeg" href="https://raw.githubusercontent.com/bleu-harsha/jeetracker/main/logs.jpg" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -215,6 +216,20 @@
     .modal-backdrop.open {
       display: flex;
     }
+
+    .chapter-grid {
+      display: grid;
+      align-items: center;
+      gap: 4px;
+      grid-template-columns: minmax(88px, 1.4fr) repeat(var(--core-cols, 3), 28px) minmax(56px, 0.9fr);
+    }
+
+    @media (min-width: 640px) {
+      .chapter-grid {
+        gap: 6px;
+        grid-template-columns: minmax(110px, 1.3fr) repeat(var(--core-cols, 3), 38px) minmax(80px, 1fr);
+      }
+    }
   </style>
 </head>
 <body>
@@ -224,12 +239,12 @@
   <div id="app-shell" class="max-w-[1680px] mx-auto px-3 sm:px-5 py-4">
     <!-- Top Header -->
     <header class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border-subtle)]">
-      <div class="flex items-center gap-4 min-w-[240px] flex-1">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2 min-w-[200px] flex-1">
         <div class="flex items-baseline gap-2.5">
-          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Subject Tracker</h1>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">JEE Tracker</h1>
           <span id="overall-pct" class="text-lg sm:text-xl font-bold accent-text">0%</span>
         </div>
-        <div class="hidden sm:block flex-1 max-w-[340px] h-2 rounded-full bg-[var(--bg-elevated)] overflow-hidden border border-[var(--border-subtle)]">
+        <div class="w-full sm:w-auto sm:flex-1 max-w-[340px] h-2 rounded-full bg-[var(--bg-elevated)] overflow-hidden border border-[var(--border-subtle)]">
           <div id="overall-bar" class="h-full accent-bg transition-all duration-300" style="width: 0%"></div>
         </div>
       </div>
@@ -535,6 +550,13 @@
                 <label class="block text-[11px] text-[var(--text-secondary)] mb-1">JEE Target (MM-DD)</label>
                 <input id="input-jee-date" type="text" value="01-21" placeholder="01-21" class="w-full px-2.5 py-1.5 text-xs rounded-lg bg-[var(--bg-base)] border border-[var(--border-subtle)] text-[var(--text-primary)] outline-none" />
               </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-[var(--border-subtle)]">
+              <div>
+                <div class="text-xs font-medium">Ignore Today's Progress</div>
+                <div id="ignore-today-status" class="text-[11px] text-[var(--text-muted)]">Resets today's bar on the Weekly Progress graph</div>
+              </div>
+              <button id="btn-ignore-today" type="button" class="header-btn text-xs text-amber-400 hover:border-amber-500/50">Reset Today</button>
             </div>
           </div>
         </div>
@@ -1019,7 +1041,7 @@
 
           // Column Headers (No Module!)
           const colHeadHtml = `
-            <div class="grid items-center gap-1.5 py-2 text-[11px] font-medium text-[var(--text-muted)] border-b border-[var(--border-subtle)]/60" style="grid-template-columns: minmax(110px, 1.3fr) repeat(${state.settings.enableAdvPyq ? 4 : 3}, 38px) minmax(80px, 1fr);">
+            <div class="chapter-grid py-2 text-[11px] font-medium text-[var(--text-muted)] border-b border-[var(--border-subtle)]/60" style="--core-cols: ${state.settings.enableAdvPyq ? 4 : 3};">
               <div>Chapter</div>
               <div class="text-center">Theory</div>
               <div class="text-center">PYQ</div>
@@ -1064,7 +1086,7 @@
               }).join('');
 
               sectionsHtml += `
-                <div class="grid items-center gap-1.5 py-1.5 text-xs hover:bg-white/[0.02] rounded" style="grid-template-columns: minmax(110px, 1.3fr) repeat(${state.settings.enableAdvPyq ? 4 : 3}, 38px) minmax(80px, 1fr);">
+                <div class="chapter-grid py-1.5 text-xs hover:bg-white/[0.02] rounded" style="--core-cols: ${state.settings.enableAdvPyq ? 4 : 3};">
                   <div class="truncate pr-1 text-[var(--text-primary)]" title="${escapeHtml(chap)}">${escapeHtml(chap)}</div>
                   <div class="flex justify-center"><input type="checkbox" data-action="toggle-core" data-key="${encodeURIComponent(key)}" data-field="theory" class="tracker-check" ${p.theory ? 'checked' : ''} /></div>
                   <div class="flex justify-center"><input type="checkbox" data-action="toggle-core" data-key="${encodeURIComponent(key)}" data-field="pyq" class="tracker-check" ${p.pyq ? 'checked' : ''} /></div>
@@ -1387,9 +1409,18 @@
       });
 
       // Consent Banner
+      function requestBrowserPersistence() {
+        try {
+          if (navigator.storage && typeof navigator.storage.persist === 'function') {
+            navigator.storage.persist().catch(() => {});
+          }
+        } catch (e) {}
+      }
+
       document.getElementById('btn-consent-accept').addEventListener('click', () => {
         storageAllowed = true;
         safeSetLocal(CONSENT_KEY, 'yes');
+        requestBrowserPersistence();
         persistState();
         document.getElementById('storage-consent-banner').classList.add('hidden');
         updateStorageUI();
@@ -1655,10 +1686,22 @@
         updateCountdowns();
       });
 
+      document.getElementById('btn-ignore-today').addEventListener('click', () => {
+        state.activityLog[todayISO(0)] = 0;
+        persistState();
+        renderCharts(computeStats());
+        const statusEl = document.getElementById('ignore-today-status');
+        if (statusEl) {
+          statusEl.textContent = "Today's progress on the weekly graph has been reset to 0.";
+          statusEl.className = 'text-[11px] text-emerald-400';
+        }
+      });
+
       document.getElementById('chk-local-save').addEventListener('change', (e) => {
         storageAllowed = e.target.checked;
         safeSetLocal(CONSENT_KEY, storageAllowed ? 'yes' : 'no');
         if (storageAllowed) {
+          requestBrowserPersistence();
           persistState();
           document.getElementById('storage-consent-banner').classList.add('hidden');
         }

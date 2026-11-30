@@ -412,7 +412,7 @@
       </div>
       <div class="mt-4 space-y-4">
         <div>
-          <label class="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">Books for <span id="section-modal-sub-name">Subject</span></label>
+          <label class="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">Books for <span id="section-modal-sub-name" class="accent-text font-semibold">Section</span> only</label>
           <div id="section-books-list" class="flex flex-wrap gap-2 mb-2"></div>
           <div class="flex gap-2">
             <input id="input-section-new-book" type="text" placeholder="Add book (e.g. HC Verma, Irodov)..." class="flex-1 px-3 py-2 text-sm rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-primary)] outline-none focus:border-[var(--accent)]" />
@@ -479,9 +479,15 @@
             <button type="button" data-accent="#f43f5e" class="accent-swatch w-7 h-7 rounded-full bg-[#f43f5e] border-2 border-white/20 cursor-pointer" title="Rose"></button>
             <button type="button" data-accent="#f59e0b" class="accent-swatch w-7 h-7 rounded-full bg-[#f59e0b] border-2 border-white/20 cursor-pointer" title="Amber"></button>
             <button type="button" data-accent="#06b6d4" class="accent-swatch w-7 h-7 rounded-full bg-[#06b6d4] border-2 border-white/20 cursor-pointer" title="Cyan"></button>
-            <div class="flex items-center gap-2 ml-auto">
-              <span class="text-xs text-[var(--text-secondary)]">Pick any:</span>
-              <input id="input-accent-color" type="color" value="#2563eb" class="w-8 h-8 rounded cursor-pointer bg-transparent border-0 p-0" />
+            <div class="flex items-center gap-3 ml-auto">
+              <label class="flex items-center gap-1.5 text-xs text-[var(--text-secondary)] cursor-pointer">
+                <span>Accent:</span>
+                <input id="input-accent-color" type="color" value="#2563eb" class="w-7 h-7 rounded cursor-pointer bg-transparent border-0 p-0" />
+              </label>
+              <label class="flex items-center gap-1.5 text-xs text-[var(--text-secondary)] cursor-pointer">
+                <span>Base:</span>
+                <input id="input-bg-color" type="color" value="#09090b" class="w-7 h-7 rounded cursor-pointer bg-transparent border-0 p-0" />
+              </label>
             </div>
           </div>
         </div>
@@ -504,6 +510,10 @@
               <input id="input-bg-url" type="text" placeholder="Or paste image URL..." class="flex-1 min-w-[160px] px-2.5 py-1.5 text-xs rounded-lg bg-[var(--bg-base)] border border-[var(--border-subtle)] text-[var(--text-primary)] outline-none" />
               <button id="btn-clear-bg" type="button" class="header-btn text-xs text-rose-400">Clear</button>
             </div>
+            <label class="flex items-center justify-between gap-2 text-xs text-[var(--text-secondary)] cursor-pointer pt-1">
+              <span>Auto-pick theme accent from background image</span>
+              <input id="chk-auto-bg-color" type="checkbox" class="tracker-check" />
+            </label>
             <div class="grid grid-cols-2 gap-3 pt-1">
               <div>
                 <div class="flex justify-between text-[11px] text-[var(--text-secondary)] mb-1">
@@ -732,6 +742,8 @@
           settings: {
             themePreset: 'obsidian',
             accentColor: '#2563eb',
+            customBgColor: '',
+            autoBgColor: true,
             bgEnabled: false,
             bgImage: '',
             bgOpacity: 86,
@@ -836,8 +848,9 @@
         const root = document.documentElement.style;
         const accent = s.accentColor || preset.accent;
 
-        root.setProperty('--bg-base', preset.bgBase);
-        root.setProperty('--bg-surface', preset.bgSurface);
+        const baseBg = s.customBgColor || preset.bgBase;
+        root.setProperty('--bg-base', baseBg);
+        root.setProperty('--bg-surface', s.customBgColor ? hexToRgba(s.customBgColor, 0.92) : preset.bgSurface);
         root.setProperty('--bg-elevated', preset.bgElevated);
         root.setProperty('--border-subtle', preset.borderSubtle);
         root.setProperty('--border-strong', preset.borderStrong);
@@ -921,6 +934,12 @@
         return state.progress[key];
       }
 
+      function getSectionBooks(sub, sec) {
+        const subBooks = Array.isArray(sub.books) ? sub.books : [];
+        const secBooks = Array.isArray(sec.books) ? sec.books : [];
+        return Array.from(new Set([...subBooks, ...secBooks]));
+      }
+
       function computeStats() {
         let totalTasks = 0;
         let doneTasks = 0;
@@ -953,7 +972,7 @@
                   categoryStats[catKey].done++;
                 }
               });
-              sub.books.forEach((b) => {
+              getSectionBooks(sub, sec).forEach((b) => {
                 subTotal++;
                 totalTasks++;
                 categoryStats.books.total++;
@@ -983,12 +1002,12 @@
         };
       }
 
-      function isChapterComplete(subKey, secName, chapName) {
+      function isChapterComplete(subKey, sec, chapName) {
         const sub = state.syllabus[subKey];
-        const p = getChapterProgress(getChapterKey(subKey, secName, chapName));
+        const p = getChapterProgress(getChapterKey(subKey, sec.name, chapName));
         if (!p.theory || !p.pyq || !p.revision) return false;
         if (state.settings.enableAdvPyq && !p.advPyq) return false;
-        for (const b of sub.books) {
+        for (const b of getSectionBooks(sub, sec)) {
           if (!p.books || !p.books[b]) return false;
         }
         return true;
@@ -1060,7 +1079,7 @@
 
             const visibleChapters = sec.chapters.filter((chap) => {
               if (!state.filterNotDone) return true;
-              return !isChapterComplete(subKey, sec.name, chap);
+              return !isChapterComplete(subKey, sec, chap);
             });
 
             if (state.filterNotDone && visibleChapters.length === 0) return;
@@ -1080,7 +1099,7 @@
             visibleChapters.forEach((chap) => {
               const key = getChapterKey(subKey, sec.name, chap);
               const p = getChapterProgress(key);
-              const booksHtml = sub.books.map((b) => {
+              const booksHtml = getSectionBooks(sub, sec).map((b) => {
                 const isOn = !!(p.books && p.books[b]);
                 return `<button type="button" data-action="toggle-book" data-key="${encodeURIComponent(key)}" data-book="${encodeURIComponent(b)}" class="book-pill ${isOn ? 'active' : ''}">${escapeHtml(b)}</button>`;
               }).join('');
@@ -1185,6 +1204,27 @@
           }
         }
 
+        const primaryText = getComputedStyle(document.documentElement).getPropertyValue('--text-primary').trim() || '#f4f4f5';
+        const centerTextPlugin = {
+          id: 'centerPreparedText',
+          afterDraw(chart) {
+            const { ctx, chartArea } = chart;
+            if (!chartArea) return;
+            const cx = (chartArea.left + chartArea.right) / 2;
+            const cy = (chartArea.top + chartArea.bottom) / 2;
+            ctx.save();
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = primaryText;
+            ctx.font = '700 22px Inter, sans-serif';
+            ctx.fillText(`${stats.overallPct}%`, cx, cy - 7);
+            ctx.fillStyle = textColor;
+            ctx.font = '500 10px Inter, sans-serif';
+            ctx.fillText('Prepared', cx, cy + 12);
+            ctx.restore();
+          }
+        };
+
         if (pieChartInstance) pieChartInstance.destroy();
         pieChartInstance = new Chart(pieCtx, {
           type: 'doughnut',
@@ -1197,10 +1237,11 @@
               hoverOffset: 4
             }]
           },
+          plugins: [centerTextPlugin],
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            cutout: '62%',
+            cutout: '66%',
             plugins: {
               legend: {
                 position: 'right',
@@ -1297,14 +1338,15 @@
       // Section Modal (Chapters)
       function renderSectionBooksList() {
         if (!activeSectionModal) return;
-        const sub = state.syllabus[activeSectionModal.subKey];
-        document.getElementById('section-modal-sub-name').textContent = sub.name;
+        const sec = state.syllabus[activeSectionModal.subKey].sections[activeSectionModal.secIdx];
+        if (!Array.isArray(sec.books)) sec.books = [];
+        document.getElementById('section-modal-sub-name').textContent = sec.name;
         const container = document.getElementById('section-books-list');
-        if (!sub.books.length) {
-          container.innerHTML = '<span class="text-xs text-[var(--text-muted)]">No books added yet.</span>';
+        if (!sec.books.length) {
+          container.innerHTML = '<span class="text-xs text-[var(--text-muted)]">No genre-specific books yet.</span>';
           return;
         }
-        container.innerHTML = sub.books.map((b, idx) => `
+        container.innerHTML = sec.books.map((b, idx) => `
           <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-[var(--bg-elevated)] border border-[var(--border-strong)]">
             <span>${escapeHtml(b)}</span>
             <button type="button" data-sec-remove-book="${idx}" class="text-rose-400 hover:text-rose-300 font-bold cursor-pointer">&times;</button>
@@ -1360,7 +1402,10 @@
 
       function syncSettingsInputs() {
         const s = state.settings;
+        const preset = THEME_PRESETS[s.themePreset] || THEME_PRESETS.obsidian;
         document.getElementById('input-accent-color').value = s.accentColor || '#2563eb';
+        document.getElementById('input-bg-color').value = s.customBgColor || preset.bgBase;
+        document.getElementById('chk-auto-bg-color').checked = s.autoBgColor !== false;
         document.getElementById('toggle-bg-enabled').checked = !!s.bgEnabled;
         document.getElementById('input-bg-opacity').value = s.bgOpacity;
         document.getElementById('bg-opacity-val').textContent = `${s.bgOpacity}%`;
@@ -1515,8 +1560,9 @@
         const input = document.getElementById('input-section-new-book');
         const val = input.value.trim();
         if (!val || !activeSectionModal) return;
-        const books = state.syllabus[activeSectionModal.subKey].books;
-        if (!books.includes(val)) books.push(val);
+        const sec = state.syllabus[activeSectionModal.subKey].sections[activeSectionModal.secIdx];
+        if (!Array.isArray(sec.books)) sec.books = [];
+        if (!sec.books.includes(val)) sec.books.push(val);
         input.value = '';
         persistState();
         renderSectionBooksList();
@@ -1527,7 +1573,8 @@
         const btn = e.target.closest('[data-sec-remove-book]');
         if (!btn || !activeSectionModal) return;
         const idx = parseInt(btn.dataset.secRemoveBook, 10);
-        state.syllabus[activeSectionModal.subKey].books.splice(idx, 1);
+        const sec = state.syllabus[activeSectionModal.subKey].sections[activeSectionModal.secIdx];
+        if (Array.isArray(sec.books)) sec.books.splice(idx, 1);
         persistState();
         renderSectionBooksList();
         renderSubjects();
@@ -1580,16 +1627,95 @@
       });
 
       // Settings Actions
+      function extractColorFromBgImage(src) {
+        if (!src || state.settings.autoBgColor === false) return;
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          try {
+            const canvas = document.createElement('canvas');
+            const size = 48;
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, size, size);
+            const data = ctx.getImageData(0, 0, size, size).data;
+            const buckets = {};
+            for (let i = 0; i < data.length; i += 4) {
+              const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
+              if (a < 128) continue;
+              const max = Math.max(r, g, b), min = Math.min(r, g, b);
+              const l = (max + min) / 2;
+              const sat = max === min ? 0 : (max - min) / (255 - Math.abs(2 * l - 255) || 1);
+              if (l < 25 || l > 235 || sat < 0.18) continue;
+              const qr = Math.round(r / 24) * 24;
+              const qg = Math.round(g / 24) * 24;
+              const qb = Math.round(b / 24) * 24;
+              const key = `${qr},${qg},${qb}`;
+              if (!buckets[key]) buckets[key] = { r: 0, g: 0, b: 0, score: 0, count: 0 };
+              buckets[key].r += r;
+              buckets[key].g += g;
+              buckets[key].b += b;
+              buckets[key].count += 1;
+              buckets[key].score += 1 + sat * 2.5;
+            }
+            let best = null;
+            Object.values(buckets).forEach((bk) => {
+              if (!best || bk.score > best.score) best = bk;
+            });
+            if (best && best.count > 0) {
+              let r = Math.round(best.r / best.count);
+              let g = Math.round(best.g / best.count);
+              let b = Math.round(best.b / best.count);
+              // Ensure readable brightness on dark theme
+              const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+              if (lum < 95) {
+                const boost = 95 / Math.max(lum, 20);
+                r = Math.min(255, Math.round(r * boost));
+                g = Math.min(255, Math.round(g * boost));
+                b = Math.min(255, Math.round(b * boost));
+              }
+              const hex = '#' + [r, g, b].map(x => x.toString(16).padStart(2, '0')).join('');
+              state.settings.accentColor = hex;
+              const accInput = document.getElementById('input-accent-color');
+              if (accInput) accInput.value = hex;
+              applyTheme();
+              persistState();
+              renderCharts(computeStats());
+            }
+          } catch (err) {
+            // CORS-blocked external URL; keep current accent
+          }
+        };
+        img.src = src;
+      }
+
       document.querySelectorAll('.theme-preset-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           const presetKey = btn.dataset.themePreset;
           state.settings.themePreset = presetKey;
           state.settings.accentColor = THEME_PRESETS[presetKey].accent;
+          state.settings.customBgColor = '';
           document.getElementById('input-accent-color').value = state.settings.accentColor;
+          document.getElementById('input-bg-color').value = THEME_PRESETS[presetKey].bgBase;
           applyTheme();
           persistState();
           renderCharts(computeStats());
         });
+      });
+
+      document.getElementById('input-bg-color').addEventListener('input', (e) => {
+        state.settings.customBgColor = e.target.value;
+        applyTheme();
+        persistState();
+      });
+
+      document.getElementById('chk-auto-bg-color').addEventListener('change', (e) => {
+        state.settings.autoBgColor = e.target.checked;
+        persistState();
+        if (state.settings.autoBgColor && state.settings.bgEnabled && state.settings.bgImage) {
+          extractColorFromBgImage(state.settings.bgImage);
+        }
       });
 
       document.querySelectorAll('.accent-swatch').forEach((btn) => {
@@ -1625,6 +1751,7 @@
           document.getElementById('toggle-bg-enabled').checked = true;
           applyTheme();
           persistState();
+          extractColorFromBgImage(state.settings.bgImage);
         };
         reader.readAsDataURL(file);
       });
@@ -1637,6 +1764,7 @@
         document.getElementById('toggle-bg-enabled').checked = true;
         applyTheme();
         persistState();
+        extractColorFromBgImage(url);
       });
 
       document.getElementById('btn-clear-bg').addEventListener('click', () => {

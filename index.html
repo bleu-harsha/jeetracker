@@ -661,12 +661,12 @@
           advPyqYears: '2025 - 2013',
           books: [],
           sections: [
-            { name: 'Mechanics', chapters: ['Kinematics', 'NLM & Friction', 'WPE & Circular Motion', 'Centre of Mass', 'Rotational Motion', 'Gravitation'] },
+            { name: 'Mechanics', chapters: ['Units & Measurements', 'Kinematics', 'NLM & Friction', 'WPE & Circular Motion', 'Centre of Mass', 'Rotational Motion', 'Gravitation'] },
             { name: 'Matter & Heat', chapters: ['Fluids', 'Properties of Matter', 'Thermal Properties of Matter', 'Thermodynamics', 'KTG'] },
             { name: 'Oscillations & Waves', chapters: ['SHM', 'Strings & Sound'] },
-            { name: 'Electricity & Magnetism', chapters: ['Electrostatics', 'Capacitance', 'Current Electricity', 'Magnetic Effect of Current', 'Magnetic Effects of Matter', 'EMI', 'Alternating Current'] },
+            { name: 'Electricity & Magnetism', chapters: ['Electrostatics', 'Capacitance', 'Current Electricity', 'Magnetic Effect of Current', 'Magnetic Effects of Matter', 'EMI', 'Alternating Current', 'Electromagnetic Waves'] },
             { name: 'Optics', chapters: ['Geometrical Optics', 'Wave Optics'] },
-            { name: 'Modern Physics', chapters: ['Atomic Physics', 'Dual Nature', 'Nuclear Physics', 'Semiconductor'] }
+            { name: 'Modern Physics', chapters: ['Atomic Physics', 'Dual Nature', 'Nuclear Physics', 'Semiconductor', 'Experimental Skills'] }
           ]
         },
         chemistry: {
@@ -677,7 +677,7 @@
           sections: [
             { name: 'Physical', chapters: ['Mole Concept', 'Atomic Structure', 'Liquid Solution', 'Electrochemistry', 'Chemical Kinetics', 'Chemical Equilibrium', 'Ionic Equilibrium', 'Redox & Equivalent Concept', 'Thermodynamics'] },
             { name: 'Inorganic', chapters: ['Periodic Table', 'Chemical Bonding', 'Coordination', 'd & f-Block', 'p-Block', 'Salt Analysis'] },
-            { name: 'Organic', chapters: ['GOC', 'Isomerism', 'Hydrocarbon', 'Alkyl Halide', 'Alcohol, Phenol, Ethers', 'Aldehyde & Ketone', 'Carboxylic Acid & its Derivatives', 'Amines', 'Biomolecules'] },
+            { name: 'Organic', chapters: ['Purification & Characterisation', 'GOC', 'Isomerism', 'Hydrocarbon', 'Alkyl Halide', 'Alcohol, Phenol, Ethers', 'Aldehyde & Ketone', 'Carboxylic Acid & its Derivatives', 'Amines', 'Biomolecules'] },
             { name: 'JEE Adv only', advOnly: true, chapters: ['Solid State', 'Surface Chemistry', 'Metallurgy', 's-Block & Hydrogen', 'Polymers', 'Practical Organic Chemistry'] }
           ]
         },
@@ -687,8 +687,8 @@
           advPyqYears: '2025 - 2013',
           books: [],
           sections: [
-            { name: 'Algebra', chapters: ['Basic Maths & Sets', 'Quadratic Equations', 'Complex Numbers', 'Sequence & Series', 'Permutation & Combination', 'Binomial Theorem', 'Matrices', 'Determinants', 'Probability', 'Statistics'] },
-            { name: 'Calculus', chapters: ['Function', 'ITF', 'Limits', 'Continuity & Differentiability', 'Application of Derivatives', 'Indefinite Integration', 'Definite Integration', 'Area Under Curve', 'Differential Equations'] },
+            { name: 'Algebra', chapters: ['Basic Maths & Sets', 'Relations', 'Quadratic Equations', 'Complex Numbers', 'Sequence & Series', 'Permutation & Combination', 'Binomial Theorem', 'Matrices', 'Determinants', 'Probability', 'Statistics'] },
+            { name: 'Calculus', chapters: ['Function', 'ITF', 'Limits', 'Continuity & Differentiability', 'Differentiation', 'Application of Derivatives', 'Indefinite Integration', 'Definite Integration', 'Area Under Curve', 'Differential Equations'] },
             { name: 'Conics', chapters: ['Straight Lines', 'Circle', 'Parabola', 'Ellipse', 'Hyperbola'] },
             { name: 'Vector, 3D & Trigonometry', chapters: ['Vector', '3D', 'Trigonometric Functions', 'Trigonometric Equations'] }
           ]
@@ -794,6 +794,37 @@
                   }
                 });
                 state._clearedDefaultBooks = true;
+              }
+              if (!state._v3_jee2027_chapters && state.syllabus) {
+                const insertAfter = (arr, item, afterItem) => {
+                  if (!Array.isArray(arr) || arr.includes(item)) return;
+                  if (!afterItem) { arr.unshift(item); return; }
+                  const idx = arr.indexOf(afterItem);
+                  if (idx === -1) arr.push(item);
+                  else arr.splice(idx + 1, 0, item);
+                };
+                const phys = state.syllabus.physics?.sections;
+                if (phys) {
+                  const mech = phys.find(x => x.name === 'Mechanics');
+                  const em = phys.find(x => x.name === 'Electricity & Magnetism');
+                  const mod = phys.find(x => x.name === 'Modern Physics');
+                  if (mech) insertAfter(mech.chapters, 'Units & Measurements', null);
+                  if (em) insertAfter(em.chapters, 'Electromagnetic Waves', 'Alternating Current');
+                  if (mod) insertAfter(mod.chapters, 'Experimental Skills', 'Semiconductor');
+                }
+                const chem = state.syllabus.chemistry?.sections;
+                if (chem) {
+                  const org = chem.find(x => x.name === 'Organic');
+                  if (org) insertAfter(org.chapters, 'Purification & Characterisation', null);
+                }
+                const maths = state.syllabus.maths?.sections;
+                if (maths) {
+                  const alg = maths.find(x => x.name === 'Algebra');
+                  const calc = maths.find(x => x.name === 'Calculus');
+                  if (alg) insertAfter(alg.chapters, 'Relations', 'Basic Maths & Sets');
+                  if (calc) insertAfter(calc.chapters, 'Differentiation', 'Continuity & Differentiability');
+                }
+                state._v3_jee2027_chapters = true;
               }
             } catch (e) {
               state = defaultState();

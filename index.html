@@ -252,6 +252,63 @@
         grid-template-columns: minmax(110px, 1.3fr) repeat(var(--core-cols, 3), 38px) minmax(80px, 1fr);
       }
     }
+
+    /* ---- UI refresh ---- */
+    .app-head { position: sticky; top: 0; z-index: 30; padding-top: 12px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); background: color-mix(in srgb, var(--bg-base) 80%, transparent); }
+    .surface-card { box-shadow: 0 10px 30px -18px rgba(0,0,0,.6); }
+    :focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+    .header-btn { border-radius: 10px; }
+    .header-btn:hover { transform: translateY(-1px); }
+    .sub-bar { height: 4px; border-radius: 9px; background: var(--bg-elevated); margin: 10px 0 2px; overflow: hidden; }
+    .sub-bar > div { height: 100%; background: var(--accent); border-radius: 9px; transition: width .3s; }
+    .chapter-grid { border-radius: 8px; padding-left: 4px; padding-right: 4px; transition: background .12s; }
+    .chap-done { color: var(--text-muted); }
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); padding: 10px 16px; border-radius: 10px; background: var(--bg-elevated); border: 1px solid var(--border-strong); z-index: 100; font-size: 13px; }
+    /* ---- Notes workspace ---- */
+    .notes-shell { display: flex; width: 100%; height: 100%; max-width: 1900px; overflow: hidden; border-radius: 16px; }
+    .notes-side { width: 280px; flex-shrink: 0; display: flex; flex-direction: column; border-right: 1px solid var(--border-subtle); background: rgba(0,0,0,.14); }
+    .notes-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    @media (max-width: 760px) { .notes-shell { flex-direction: column; } .notes-side { width: 100%; max-height: 38%; border-right: 0; border-bottom: 1px solid var(--border-subtle); } }
+    .n-item { display: flex; flex-direction: column; gap: 2px; width: 100%; text-align: left; padding: 8px 10px; border-radius: 10px; cursor: pointer; border: 1px solid transparent; color: var(--text-primary); }
+    .n-item:hover, .n-item.on { background: var(--bg-elevated); }
+    .n-item.on { border-color: var(--accent); }
+    .n-t { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .n-p { font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .n-head { display: flex; align-items: center; gap: 10px; padding: 14px 24px 8px; flex-wrap: wrap; }
+    .n-title { flex: 1; min-width: 160px; background: transparent; border: 0; outline: 0; font-size: 26px; font-weight: 700; color: var(--text-primary); }
+    .n-meta { font-size: 11px; color: var(--text-muted); }
+    .n-toolbar { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 24px 10px; border-bottom: 1px solid var(--border-subtle); }
+    .n-tb { min-width: 30px; height: 30px; padding: 0 9px; border-radius: 8px; border: 1px solid var(--border-subtle); background: var(--bg-elevated); color: var(--text-primary); font-size: 12px; cursor: pointer; }
+    .n-tb:hover { border-color: var(--accent); }
+    .n-color { width: 30px; height: 30px; padding: 0; border: 1px solid var(--border-subtle); border-radius: 8px; background: none; cursor: pointer; }
+    .n-wrap { position: relative; flex: 1; overflow-y: auto; }
+    .n-editor { max-width: 920px; margin: 0 auto; min-height: 100%; padding: 24px 28px 90px; outline: 0; font-size: 15.5px; line-height: 1.75; }
+    .n-editor:empty::before { content: attr(data-placeholder); color: var(--text-muted); }
+    .n-editor h1 { font-size: 1.9em; font-weight: 700; margin: 1em 0 .4em; }
+    .n-editor h2 { font-size: 1.4em; font-weight: 650; margin: 1em 0 .4em; }
+    .n-editor ul { list-style: disc; padding-left: 1.5em; }
+    .n-editor ol { list-style: decimal; padding-left: 1.5em; }
+    .n-editor blockquote { border-left: 3px solid var(--accent); padding-left: 14px; color: var(--text-secondary); margin: .8em 0; }
+    .n-editor pre { background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 12px; font: 13px/1.5 ui-monospace, monospace; overflow-x: auto; }
+    .n-editor table { border-collapse: collapse; width: 100%; margin: .8em 0; }
+    .n-editor td { border: 1px solid var(--border-strong); padding: 6px 10px; min-width: 60px; }
+    .n-editor img { max-width: 100%; height: auto; border-radius: 10px; margin: .5em 0; cursor: pointer; }
+    .n-editor img.sel { outline: 2px solid var(--accent-text); }
+    .n-editor a { color: var(--accent-text); text-decoration: underline; }
+    .n-editor hr { border: 0; border-top: 1px solid var(--border-strong); margin: 1.2em 0; }
+    .n-editor .file-chip { display: inline-block; padding: 6px 12px; border-radius: 9999px; background: var(--bg-elevated); border: 1px solid var(--border-strong); text-decoration: none; font-size: 13px; }
+    .n-editor ul.todo { list-style: none; padding-left: 0; }
+    .n-editor ul.todo li { position: relative; padding-left: 30px; }
+    .n-editor ul.todo li::before { content: ''; position: absolute; left: 4px; top: .35em; width: 17px; height: 17px; border: 1.5px solid var(--border-strong); border-radius: 5px; cursor: pointer; text-align: center; font-size: 11px; line-height: 15px; color: #fff; }
+    .n-editor ul.todo li.done::before { content: '\2713'; background: var(--accent); border-color: var(--accent); }
+    .n-editor ul.todo li.done { text-decoration: line-through; color: var(--text-muted); }
+    .img-bar { position: absolute; display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: var(--bg-elevated); border: 1px solid var(--border-strong); z-index: 5; }
+    .img-bar[hidden] { display: none; }
+    .n-pad { padding: 24px 28px; overflow-y: auto; flex: 1; }
+    .cal-layout { display: grid; gap: 24px; grid-template-columns: minmax(300px, 420px) 1fr; }
+    @media (max-width: 900px) { .cal-layout { grid-template-columns: 1fr; } }
+    .timer-view { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; max-width: 560px; margin: 0 auto; width: 100%; min-height: 100%; }
+    .timer-big { font-size: 84px; font-weight: 700; font-variant-numeric: tabular-nums; }
   </style>
 </head>
 <body>
@@ -260,7 +317,7 @@
 
   <div id="app-shell" class="max-w-[1680px] mx-auto px-3 sm:px-5 py-4">
     <!-- Top Header -->
-    <header class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border-subtle)]">
+    <header class="app-head flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border-subtle)]">
       <div class="flex flex-wrap items-center gap-x-4 gap-y-2 min-w-[200px] flex-1">
         <div class="flex items-baseline gap-2.5">
           <h1 class="text-xl sm:text-2xl font-bold tracking-tight">JEE Tracker</h1>
@@ -373,7 +430,7 @@
           <h2 class="text-sm font-semibold">Completion Breakdown</h2>
           <select id="pie-mode-select" class="text-xs bg-[var(--bg-elevated)] border border-[var(--border-subtle)] rounded-md px-2 py-1 text-[var(--text-secondary)] outline-none">
             <option value="overall">Done vs Remaining</option>
-            <option value="tiers">By Weightage Tier (T1/T2/T3)</option>
+            
             <option value="subjects">By Subject (Completed)</option>
             <option value="categories">Theory / PYQ / Rev / Books</option>
           </select>
@@ -653,17 +710,11 @@
               </div>
               <input id="chk-timer-enabled" type="checkbox" class="tracker-check" />
             </label>
-            <label class="flex items-center justify-between gap-3 cursor-pointer">
-              <div>
-                <div class="text-sm font-medium">Show Weightage Tier Badges (T1 / T2 / T3)</div>
-                <div class="text-xs text-[var(--text-muted)]">Display JEE Main priority tier next to each chapter</div>
-              </div>
-              <input id="chk-show-tiers" type="checkbox" class="tracker-check" />
-            </label>
+            
             <div class="pt-2 border-t border-[var(--border-subtle)]">
               <label class="block text-xs font-medium text-[var(--text-secondary)] mb-1">Progress Calculation Method</label>
               <select id="select-progress-mode" class="w-full px-2.5 py-2 text-xs rounded-lg bg-[var(--bg-base)] border border-[var(--border-subtle)] text-[var(--text-primary)] outline-none">
-                <option value="weighted">JEE Weightage + Task Readiness (T1=3x, T2=2x, T3=1x; PYQ 35%, Theory 25%, Rev 25%, Books 15%)</option>
+                <option value="weighted">JEE Weightage + Task Readiness (high-yield chapters count more; PYQ 35%, Theory 25%, Rev 25%, Books 15%)</option>
                 <option value="readiness">Equal Chapters + Task Readiness (All chapters 1x; PYQ 35%, Theory 25%, Rev 25%, Books 15%)</option>
                 <option value="checklist">Raw Checklist Count (Every checkbox &amp; book = 1)</option>
               </select>
@@ -734,25 +785,26 @@
     </div>
   </div>
 
-  <!-- Notes & 4-Page Workspace Modal -->
-  <div id="notes-modal" class="modal-backdrop">
-    <div class="surface-card w-full max-w-6xl p-4 sm:p-5 shadow-2xl max-h-[92vh] flex flex-col">
-      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border-subtle)]">
-        <div class="flex items-center gap-3">
-          <h3 class="text-base sm:text-lg font-semibold">Notes &amp; Study Workspace</h3>
-          <span class="text-xs text-[var(--text-muted)] hidden sm:inline">Up to 4 pages in one view</span>
+  <!-- Notes Workspace (full window) -->
+  <div id="notes-modal" class="modal-backdrop" style="padding:10px" role="dialog" aria-modal="true" aria-label="Notes">
+    <div class="surface-card notes-shell">
+      <aside class="notes-side">
+        <div class="p-3 flex items-center justify-between">
+          <h3 class="text-base font-semibold">Quick Notes</h3>
+          <button id="btn-close-notes" type="button" class="close-modal text-[var(--text-muted)] hover:text-[var(--text-primary)] text-xl leading-none cursor-pointer px-1" aria-label="Close notes">&times;</button>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <label class="inline-flex items-center gap-2 text-xs text-[var(--text-secondary)] cursor-pointer mr-1">
-            <input id="chk-timer-in-notes-only" type="checkbox" class="tracker-check" />
-            <span>Show timer here instead of dashboard</span>
-          </label>
-          <button id="btn-add-workspace-page" type="button" class="header-btn text-xs">+ Add Page</button>
-          <button type="button" class="close-modal text-[var(--text-muted)] hover:text-[var(--text-primary)] text-xl leading-none cursor-pointer px-1">&times;</button>
+        <div class="px-3 space-y-2">
+          <input id="notes-search" type="search" placeholder="Search notes..." aria-label="Search notes" class="w-full px-3 py-2 text-sm rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-primary)]" />
+          <button id="btn-new-note" type="button" class="w-full py-2 rounded-lg text-sm font-semibold text-white accent-bg cursor-pointer">+ New note</button>
         </div>
-      </div>
-
-      <div id="notes-workspace-grid" class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3 overflow-y-auto flex-1 pr-0.5"></div>
+        <nav id="notes-list" class="flex-1 overflow-y-auto p-2 mt-2 space-y-1" aria-label="Notes list"></nav>
+        <div class="p-2 border-t border-[var(--border-subtle)] space-y-1">
+          <button type="button" data-nview="calendar" class="n-item"><span class="n-t">Calendar &amp; daily notes</span></button>
+          <button type="button" data-nview="timer" class="n-item"><span class="n-t">Study timer</span></button>
+        </div>
+      </aside>
+      <section id="notes-main" class="notes-main"></section>
+      <input id="note-file" type="file" multiple hidden />
     </div>
   </div>
 
@@ -1410,7 +1462,10 @@
 
       function renderSubjects() {
         const grid = document.getElementById('subjects-grid');
+        const af = document.activeElement; let fk = null;
+        if (af && af.dataset && af.dataset.key) fk = ['key', 'field', 'book'].map(k => af.dataset[k] !== undefined ? `[data-${k}="${CSS.escape(af.dataset[k])}"]` : '').join('');
         grid.innerHTML = '';
+        if (fk) queueMicrotask(() => { const el = grid.querySelector(fk); if (el) el.focus(); });
         const stats = computeStats();
 
         document.getElementById('overall-pct').textContent = `${stats.overallPct}%`;
@@ -1498,14 +1553,14 @@
 
               sectionsHtml += `
                 <div class="chapter-grid py-1.5 text-xs hover:bg-white/[0.02] rounded" style="--core-cols: ${state.settings.enableAdvPyq ? 4 : 3};">
-                  <div class="flex items-center gap-1.5 min-w-0 pr-1" title="${escapeHtml(chap)} (Tier ${getChapterTier(chap)})">
-                    ${state.settings.showTiers !== false ? `<span class="tier-badge tier-${getChapterTier(chap)}">T${getChapterTier(chap)}</span>` : ''}
-                    <span class="truncate text-[var(--text-primary)]">${escapeHtml(chap)}</span>
+                  <div class="flex items-center gap-1.5 min-w-0 pr-1" title="${escapeHtml(chap)}">
+                    
+                    <span class="truncate ${isChapterComplete(subKey, sec, chap) ? 'chap-done' : 'text-[var(--text-primary)]'}">${escapeHtml(chap)}</span>
                   </div>
-                  <div class="flex justify-center"><input type="checkbox" data-action="toggle-core" data-key="${encodeURIComponent(key)}" data-field="theory" class="tracker-check" ${p.theory ? 'checked' : ''} /></div>
-                  <div class="flex justify-center"><input type="checkbox" data-action="toggle-core" data-key="${encodeURIComponent(key)}" data-field="pyq" class="tracker-check" ${p.pyq ? 'checked' : ''} /></div>
-                  ${state.settings.enableAdvPyq ? `<div class="flex justify-center"><input type="checkbox" data-action="toggle-core" data-key="${encodeURIComponent(key)}" data-field="advPyq" class="tracker-check" ${p.advPyq ? 'checked' : ''} /></div>` : ''}
-                  <div class="flex justify-center"><input type="checkbox" data-action="toggle-core" data-key="${encodeURIComponent(key)}" data-field="revision" class="tracker-check" ${p.revision ? 'checked' : ''} /></div>
+                  <div class="flex justify-center"><input type="checkbox" data-action="toggle-core" data-key="${encodeURIComponent(key)}" data-field="theory" aria-label="${escapeHtml(chap)} - theory" class="tracker-check" ${p.theory ? 'checked' : ''} /></div>
+                  <div class="flex justify-center"><input type="checkbox" data-action="toggle-core" data-key="${encodeURIComponent(key)}" data-field="pyq" aria-label="${escapeHtml(chap)} - pyq" class="tracker-check" ${p.pyq ? 'checked' : ''} /></div>
+                  ${state.settings.enableAdvPyq ? `<div class="flex justify-center"><input type="checkbox" data-action="toggle-core" data-key="${encodeURIComponent(key)}" data-field="advPyq" aria-label="${escapeHtml(chap)} - advPyq" class="tracker-check" ${p.advPyq ? 'checked' : ''} /></div>` : ''}
+                  <div class="flex justify-center"><input type="checkbox" data-action="toggle-core" data-key="${encodeURIComponent(key)}" data-field="revision" aria-label="${escapeHtml(chap)} - revision" class="tracker-check" ${p.revision ? 'checked' : ''} /></div>
                   <div class="flex flex-wrap justify-end gap-1">${booksHtml}</div>
                 </div>
               `;
@@ -1518,7 +1573,7 @@
             sectionsHtml = `<p class="text-xs text-[var(--text-muted)] py-6 text-center">All chapters in ${sub.name} are completed!</p>`;
           }
 
-          card.innerHTML = headerHtml + colHeadHtml + `<div>${sectionsHtml}</div>`;
+          card.innerHTML = headerHtml + `<div class="sub-bar"><div style="width:${sStat.pct}%"></div></div>` + colHeadHtml + `<div>${sectionsHtml}</div>`;
           grid.appendChild(card);
         });
 
@@ -1840,7 +1895,7 @@
         document.getElementById('input-glass-border').value = s.glassBorder ?? 10;
         document.getElementById('glass-border-val').textContent = `${s.glassBorder ?? 10}%`;
         document.getElementById('chk-timer-enabled').checked = s.showTimer !== false;
-        document.getElementById('chk-show-tiers').checked = s.showTiers !== false;
+        
         document.getElementById('select-progress-mode').value = s.progressMode || 'weighted';
         document.getElementById('input-bg-opacity').value = s.bgOpacity;
         document.getElementById('bg-opacity-val').textContent = `${s.bgOpacity}%`;
@@ -2272,7 +2327,7 @@
       });
 
       document.getElementById('btn-export-json').addEventListener('click', () => {
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const blob = new Blob([JSON.stringify({ ...state, notes }, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -2289,7 +2344,7 @@
           try {
             const imported = JSON.parse(reader.result);
             if (imported && imported.syllabus && imported.progress) {
-              state = { ...defaultState(), ...imported };
+              state = { ...defaultState(), ...imported }; if (Array.isArray(imported.notes)) { notes = imported.notes; persistNotes(); } delete state.notes; renderNotesList();
               persistState();
               applyTheme();
               updateCountdowns();
@@ -2355,11 +2410,7 @@
         persistState();
       });
 
-      document.getElementById('chk-show-tiers').addEventListener('change', (e) => {
-        state.settings.showTiers = e.target.checked;
-        persistState();
-        renderSubjects();
-      });
+      
 
       document.getElementById('select-progress-mode').addEventListener('change', (e) => {
         state.settings.progressMode = e.target.value;
@@ -2461,277 +2512,233 @@
         setTimerDuration(state.timerMinutes || 50);
       });
 
-      // Notes 4-Page Workspace + Calendar + Synced Timer
+      // ===== Notes workspace: unlimited rich notes + calendar + timer =====
+      let notes = [];
+      let notesView = { kind: 'note', id: null };
+      let notesQuery = '';
       let calendarViewDate = new Date();
       let selectedCalendarISO = todayISO(0);
-      let maximizedPageId = null;
+      let saveTimer = null, savedRange = null, selImg = null, deleteArmed = false;
+      const $ = (id) => document.getElementById(id);
 
-      function ensureWorkspaceDefaults() {
-        if (!Array.isArray(state.workspacePages) || state.workspacePages.length === 0) {
-          state.workspacePages = defaultState().workspacePages;
-        }
-        if (!state.calendarNotes || typeof state.calendarNotes !== 'object') state.calendarNotes = {};
-        if (!state.calendarMarks || typeof state.calendarMarks !== 'object') state.calendarMarks = {};
-      }
-
-      function renderNotesWorkspace() {
-        ensureWorkspaceDefaults();
-        const grid = document.getElementById('notes-workspace-grid');
-        const addBtn = document.getElementById('btn-add-workspace-page');
-        const chkTimerOnly = document.getElementById('chk-timer-in-notes-only');
-        if (chkTimerOnly) chkTimerOnly.checked = state.settings.showTimer === false;
-
-        const pagesToRender = maximizedPageId
-          ? state.workspacePages.filter(p => p.id === maximizedPageId)
-          : state.workspacePages;
-
-        if (addBtn) {
-          addBtn.disabled = state.workspacePages.length >= 4;
-          addBtn.classList.toggle('opacity-40', state.workspacePages.length >= 4);
-        }
-
-        if (pagesToRender.length === 1) {
-          grid.className = 'mt-3 grid grid-cols-1 gap-3 overflow-y-auto flex-1 pr-0.5';
-        } else {
-          grid.className = 'mt-3 grid grid-cols-1 md:grid-cols-2 gap-3 overflow-y-auto flex-1 pr-0.5';
-        }
-
-        grid.innerHTML = pagesToRender.map((page) => {
-          const isMax = maximizedPageId === page.id;
-          let bodyHtml = '';
-
-          if (page.type === 'note') {
-            bodyHtml = `
-              <textarea data-page-note="${page.id}" placeholder="Write notes, formulas, or daily targets here..." class="w-full h-56 flex-1 resize-none rounded-lg bg-[var(--bg-base)]/60 border border-[var(--border-subtle)] p-2.5 text-xs sm:text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-none focus:border-[var(--accent)]">${escapeHtml(page.content || '')}</textarea>
-            `;
-          } else if (page.type === 'timer') {
-            bodyHtml = `
-              <div class="flex flex-col justify-between gap-3 h-full min-h-[210px] py-1">
-                <div>
-                  <input data-notes-timer-goal type="text" value="${escapeHtml(state.timerGoal || '')}" placeholder="Write your goal for this session..." class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg bg-[var(--bg-base)]/60 border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-none focus:border-[var(--accent)]" />
-                </div>
-                <div class="flex flex-col items-center justify-center py-2">
-                  <div data-notes-timer-display class="text-4xl sm:text-5xl font-bold tabular-nums tracking-tight accent-text">${formatTimer(timerSecondsLeft)}</div>
-                  <div class="flex flex-wrap items-center justify-center gap-1.5 mt-3">
-                    <button type="button" data-notes-timer-preset="25" class="header-btn text-xs px-2.5 py-1">25m</button>
-                    <button type="button" data-notes-timer-preset="50" class="header-btn text-xs px-2.5 py-1">50m</button>
-                    <button type="button" data-notes-timer-preset="90" class="header-btn text-xs px-2.5 py-1">90m</button>
-                    <input data-notes-timer-mins type="number" min="1" max="360" value="${state.timerMinutes || 50}" class="w-14 px-2 py-1 text-xs text-center rounded-lg bg-[var(--bg-base)]/60 border border-[var(--border-subtle)] text-[var(--text-primary)] outline-none" />
-                  </div>
-                </div>
-                <div class="flex items-center justify-center gap-2">
-                  <button type="button" data-notes-timer-start class="px-5 py-1.5 rounded-lg text-xs font-semibold text-white accent-bg cursor-pointer">${timerRunning ? 'Pause' : 'Start'}</button>
-                  <button type="button" data-notes-timer-reset class="header-btn text-xs px-3 py-1.5">Reset</button>
-                </div>
-              </div>
-            `;
-          } else if (page.type === 'calendar') {
-            bodyHtml = buildCalendarPanelHtml();
-          }
-
-          return `
-            <div class="elevated-card p-3 flex flex-col gap-2.5 min-h-[270px]">
-              <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border-subtle)]">
-                <input data-page-title="${page.id}" type="text" value="${escapeHtml(page.title || 'Page')}" class="bg-transparent text-xs sm:text-sm font-semibold text-[var(--text-primary)] outline-none border-b border-transparent focus:border-[var(--accent)] min-w-0 flex-1" />
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <select data-page-type="${page.id}" class="text-[11px] bg-[var(--bg-base)]/70 border border-[var(--border-subtle)] rounded-md px-1.5 py-1 text-[var(--text-secondary)] outline-none cursor-pointer">
-                    <option value="note" ${page.type === 'note' ? 'selected' : ''}>Note</option>
-                    <option value="timer" ${page.type === 'timer' ? 'selected' : ''}>Timer</option>
-                    <option value="calendar" ${page.type === 'calendar' ? 'selected' : ''}>Calendar</option>
-                  </select>
-                  <button type="button" data-page-max="${page.id}" class="header-btn text-[11px] px-2 py-0.5" title="${isMax ? 'Restore 4-up' : 'Maximize'}">${isMax ? 'Grid' : 'Max'}</button>
-                  ${state.workspacePages.length > 1 ? `<button type="button" data-page-close="${page.id}" class="text-rose-400 hover:text-rose-300 text-sm font-bold px-1 cursor-pointer" title="Remove page">&times;</button>` : ''}
-                </div>
-              </div>
-              <div class="flex-1 flex flex-col">${bodyHtml}</div>
-            </div>
-          `;
-        }).join('');
-      }
-
-      function buildCalendarPanelHtml() {
-        const year = calendarViewDate.getFullYear();
-        const month = calendarViewDate.getMonth();
-        const monthName = calendarViewDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-        const firstDay = new Date(year, month, 1).getDay();
-        const daysInMonth = new Date(year, month + 1, 0).getDate();
-        const todayStr = todayISO(0);
-
-        const markTypes = [
-          { id: 'done', label: 'Studied', color: '#10b981' },
-          { id: 'mock', label: 'Mock', color: '#f59e0b' },
-          { id: 'rev', label: 'Revision', color: '#8b5cf6' },
-          { id: 'important', label: 'Target', color: '#f43f5e' }
-        ];
-
-        let cells = '';
-        for (let i = 0; i < firstDay; i++) {
-          cells += '<div></div>';
-        }
-        for (let d = 1; d <= daysInMonth; d++) {
-          const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-          const isSelected = iso === selectedCalendarISO;
-          const isToday = iso === todayStr;
-          const mark = state.calendarMarks[iso];
-          const hasNote = !!(state.calendarNotes[iso] && state.calendarNotes[iso].trim());
-          const markObj = markTypes.find(m => m.id === mark);
-          const dotColor = markObj ? markObj.color : (hasNote ? 'var(--accent-text)' : '');
-
-          cells += `
-            <button type="button" data-cal-day="${iso}" class="relative h-7 rounded-md text-[11px] font-medium flex flex-col items-center justify-center cursor-pointer transition-all ${isSelected ? 'accent-bg text-white' : (isToday ? 'border border-[var(--accent)] text-[var(--text-primary)]' : 'hover:bg-white/5 text-[var(--text-secondary)]')}">
-              <span>${d}</span>
-              ${dotColor ? `<span class="w-1.5 h-1.5 rounded-full mt-0.5" style="background:${isSelected ? '#fff' : dotColor};"></span>` : ''}
-            </button>
-          `;
-        }
-
-        const selMark = state.calendarMarks[selectedCalendarISO] || '';
-        const selNote = state.calendarNotes[selectedCalendarISO] || '';
-        const markButtons = markTypes.map((m) => {
-          const active = selMark === m.id;
-          return `<button type="button" data-cal-mark="${m.id}" class="text-[10px] px-2 py-0.5 rounded-full border cursor-pointer ${active ? 'text-white border-transparent' : 'border-[var(--border-subtle)] text-[var(--text-secondary)]'}" style="${active ? `background:${m.color};` : ''}">${m.label}</button>`;
-        }).join('');
-
-        return `
-          <div class="flex flex-col gap-2 h-full">
-            <div class="flex items-center justify-between">
-              <button type="button" data-cal-nav="-1" class="header-btn text-xs px-2 py-0.5">&lsaquo;</button>
-              <span class="text-xs font-semibold">${monthName}</span>
-              <button type="button" data-cal-nav="1" class="header-btn text-xs px-2 py-0.5">&rsaquo;</button>
-            </div>
-            <div class="grid grid-cols-7 gap-1 text-center text-[10px] text-[var(--text-muted)]">
-              <div>S</div><div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div>
-            </div>
-            <div class="grid grid-cols-7 gap-1">${cells}</div>
-            <div class="pt-2 border-t border-[var(--border-subtle)] space-y-1.5">
-              <div class="flex flex-wrap items-center justify-between gap-1">
-                <span class="text-[11px] font-medium accent-text">${selectedCalendarISO}</span>
-                <div class="flex flex-wrap gap-1">${markButtons}</div>
-              </div>
-              <textarea data-cal-note-input rows="2" placeholder="Write note for ${selectedCalendarISO}..." class="w-full resize-none rounded-lg bg-[var(--bg-base)]/60 border border-[var(--border-subtle)] p-2 text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-none focus:border-[var(--accent)]">${escapeHtml(selNote)}</textarea>
-            </div>
-          </div>
-        `;
-      }
-
-      document.getElementById('btn-notes').addEventListener('click', () => {
-        renderNotesWorkspace();
-        openModal('notes-modal');
-      });
-
-      document.getElementById('chk-timer-in-notes-only').addEventListener('change', (e) => {
-        state.settings.showTimer = !e.target.checked;
-        applyTheme();
-        syncSettingsInputs();
-        persistState();
-      });
-
-      document.getElementById('btn-add-workspace-page').addEventListener('click', () => {
-        ensureWorkspaceDefaults();
-        if (state.workspacePages.length >= 4) return;
-        const nextNum = state.workspacePages.length + 1;
-        state.workspacePages.push({
-          id: Date.now(),
-          type: 'note',
-          title: `Note Page ${nextNum}`,
-          content: ''
+      function idb() { return new Promise((res, rej) => { try { const r = indexedDB.open('jee_tracker_notes_db', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } }); }
+      async function idbGet(k) { const db = await idb(); return new Promise((res, rej) => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
+      async function idbSet(k, v) { const db = await idb(); return new Promise((res, rej) => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = () => res(); t.onerror = () => rej(t.error); }); }
+      function toast(m) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = m; document.body.appendChild(d); setTimeout(() => d.remove(), 3200); }
+      function persistNotes() { if (!storageAllowed) return; idbSet('notes', notes).catch(() => toast('Could not save notes - browser storage may be full.')); }
+      function plain(h) { const t = document.createElement('template'); t.innerHTML = h || ''; return t.content.textContent || ''; }
+      function sanitizeHtml(html) {
+        const t = document.createElement('template'); t.innerHTML = html || '';
+        t.content.querySelectorAll('script,iframe,object,embed,link,meta,style,base,form').forEach(n => n.remove());
+        t.content.querySelectorAll('*').forEach(n => {
+          [...n.attributes].forEach(a => { if (/^on/i.test(a.name) || ((a.name === 'href' || a.name === 'src') && a.value.trim().toLowerCase().startsWith('javascript:'))) n.removeAttribute(a.name); });
+          if (n.tagName === 'A') { n.target = '_blank'; n.rel = 'noopener noreferrer'; }
         });
-        maximizedPageId = null;
-        persistState();
-        renderNotesWorkspace();
-      });
+        return t.innerHTML;
+      }
+      function newNote(title) { return { id: 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: title || 'Untitled note', html: '', updatedAt: Date.now(), pinned: false }; }
+      function currentNote() { return notes.find(n => String(n.id) === String(notesView.id)); }
 
-      const notesGrid = document.getElementById('notes-workspace-grid');
-      notesGrid.addEventListener('input', (e) => {
-        if (e.target.matches('[data-page-note]')) {
-          const id = Number(e.target.dataset.pageNote);
-          const p = state.workspacePages.find(x => x.id === id);
-          if (p) { p.content = e.target.value; persistState(); }
-        } else if (e.target.matches('[data-page-title]')) {
-          const id = Number(e.target.dataset.pageTitle);
-          const p = state.workspacePages.find(x => x.id === id);
-          if (p) { p.title = e.target.value; persistState(); }
-        } else if (e.target.matches('[data-cal-note-input]')) {
-          state.calendarNotes[selectedCalendarISO] = e.target.value;
-          persistState();
-        } else if (e.target.matches('[data-notes-timer-goal]')) {
-          state.timerGoal = e.target.value;
-          document.getElementById('input-timer-goal').value = state.timerGoal;
-          persistState();
+      async function loadNotes() {
+        let stored = null; try { stored = await idbGet('notes'); } catch (e) {}
+        notes = Array.isArray(stored) ? stored : [];
+        if (!notes.length && Array.isArray(state.workspacePages) && state.workspacePages.length) {
+          state.workspacePages.filter(p => p.type === 'note' && (p.content || '').trim()).forEach(p => {
+            notes.push({ id: 'm' + p.id, title: p.title === 'Formulas & Mistakes' ? 'Formulas & Mistakes (old)' : (p.title || 'Note'), html: '<p>' + escapeHtml(p.content).replace(/\n/g, '<br>') + '</p>', updatedAt: Date.now(), pinned: false });
+          });
+          if (!notes.some(n => n.title === 'Quick Notes')) notes.unshift(newNote('Quick Notes'));
+          state.workspacePages = [];
         }
-      });
+        if (!notes.length) notes.push(newNote('Quick Notes'));
+        notesView.id = notes[0].id;
+        persistNotes(); persistState();
+        if (state.pieMode === 'tiers') { state.pieMode = 'overall'; renderCharts(computeStats()); }
+      }
 
-      notesGrid.addEventListener('change', (e) => {
-        if (e.target.matches('[data-page-type]')) {
-          const id = Number(e.target.dataset.pageType);
-          const p = state.workspacePages.find(x => x.id === id);
-          if (p) {
-            p.type = e.target.value;
-            persistState();
-            renderNotesWorkspace();
-          }
-        } else if (e.target.matches('[data-notes-timer-mins]')) {
-          setTimerDuration(e.target.value);
-        }
-      });
+      function renderNotesList() {
+        const list = $('notes-list'); if (!list) return;
+        const q = notesQuery.toLowerCase();
+        const items = [...notes].sort((a, b) => (!!b.pinned - !!a.pinned) || (b.updatedAt - a.updatedAt)).filter(n => !q || ((n.title || '') + ' ' + plain(n.html)).toLowerCase().includes(q));
+        list.innerHTML = items.length ? items.map(n => `<button type="button" data-note="${n.id}" class="n-item ${notesView.kind === 'note' && String(notesView.id) === String(n.id) ? 'on' : ''}"><span class="n-t">${n.pinned ? '&#128204; ' : ''}${escapeHtml(n.title || 'Untitled')}</span><span class="n-p">${escapeHtml(plain(n.html).trim().slice(0, 70) || 'Empty note')}</span></button>`).join('') : '<p class="text-xs text-[var(--text-muted)] p-3">No notes found.</p>';
+        document.querySelectorAll('[data-nview]').forEach(b => b.classList.toggle('on', notesView.kind === b.dataset.nview));
+      }
 
-      notesGrid.addEventListener('click', (e) => {
-        const maxBtn = e.target.closest('[data-page-max]');
-        if (maxBtn) {
-          const id = Number(maxBtn.dataset.pageMax);
-          maximizedPageId = (maximizedPageId === id) ? null : id;
-          renderNotesWorkspace();
-          return;
+      function updateMeta(n) { const m = $('note-meta'); if (!m) return; const w = plain(n.html).trim().split(/\s+/).filter(Boolean).length; m.textContent = `${w} words \u00b7 ${new Date(n.updatedAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}`; }
+
+      function renderNotesMain() {
+        const m = $('notes-main'); selImg = null; deleteArmed = false;
+        if (notesView.kind === 'timer') { m.innerHTML = timerViewHtml(); return; }
+        if (notesView.kind === 'calendar') { m.innerHTML = calendarViewHtml(); return; }
+        const n = currentNote(); if (!n) { m.innerHTML = ''; return; }
+        const tb = (cmd, label, title, arg) => `<button type="button" class="n-tb" data-cmd="${cmd}" ${arg ? `data-arg="${arg}"` : ''} title="${title}" aria-label="${title}">${label}</button>`;
+        m.innerHTML = `
+          <div class="n-head">
+            <input id="note-title" class="n-title" value="${escapeHtml(n.title)}" placeholder="Untitled" aria-label="Note title" />
+            <span id="note-meta" class="n-meta"></span>
+            <button type="button" data-note-pin class="header-btn text-xs">${n.pinned ? 'Unpin' : 'Pin'}</button>
+            <button type="button" data-note-del class="header-btn text-xs text-rose-400">Delete</button>
+          </div>
+          <div class="n-toolbar" role="toolbar" aria-label="Formatting">
+            ${tb('formatBlock', 'H1', 'Heading 1', 'h1')}${tb('formatBlock', 'H2', 'Heading 2', 'h2')}${tb('formatBlock', 'P', 'Normal text', 'p')}
+            ${tb('bold', '<b>B</b>', 'Bold')}${tb('italic', '<i>I</i>', 'Italic')}${tb('underline', '<u>U</u>', 'Underline')}${tb('strikeThrough', '<s>S</s>', 'Strikethrough')}${tb('hiliteColor', 'Mark', 'Highlight')}
+            <input type="color" id="note-color" class="n-color" value="#f59e0b" aria-label="Text color" title="Text color" />
+            ${tb('insertUnorderedList', '&bull;', 'Bulleted list')}${tb('insertOrderedList', '1.', 'Numbered list')}${tb('checklist', '&#9745;', 'Checklist')}
+            ${tb('formatBlock', '&ldquo;&rdquo;', 'Quote', 'blockquote')}${tb('formatBlock', '&lt;/&gt;', 'Code block', 'pre')}${tb('link', 'Link', 'Insert link')}
+            ${tb('insertHorizontalRule', '&mdash;', 'Divider')}${tb('table', 'Table', 'Insert table')}
+            ${tb('image', 'Image', 'Insert image')}${tb('file', 'File', 'Attach any file')}
+            ${tb('undo', '&#8630;', 'Undo')}${tb('redo', '&#8631;', 'Redo')}${tb('removeFormat', 'Clear', 'Clear formatting')}
+          </div>
+          <div class="n-wrap">
+            <div id="note-editor" class="n-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note content" data-placeholder="Start writing... paste or drop images and files anywhere."></div>
+            <div id="img-bar" class="img-bar" hidden>
+              <button type="button" class="n-tb" data-imgsz="25">S</button><button type="button" class="n-tb" data-imgsz="50">M</button><button type="button" class="n-tb" data-imgsz="75">L</button><button type="button" class="n-tb" data-imgsz="100">Full</button><button type="button" class="n-tb" data-imgsz="del">Remove</button>
+            </div>
+          </div>`;
+        $('note-editor').innerHTML = sanitizeHtml(n.html);
+        updateMeta(n);
+      }
+
+      function setView(kind, id) { commitNote(); notesView = { kind, id: id || notesView.id }; renderNotesList(); renderNotesMain(); }
+      function scheduleSave() { clearTimeout(saveTimer); saveTimer = setTimeout(commitNote, 350); }
+      function commitNote() {
+        clearTimeout(saveTimer);
+        const n = currentNote(), ed = $('note-editor');
+        if (notesView.kind !== 'note' || !n || !ed) return;
+        const html = ed.innerHTML.replace(/\sclass="sel"/g, '');
+        if (html === n.html && $('note-title').value === n.title) return;
+        n.html = html; n.title = $('note-title').value; n.updatedAt = Date.now();
+        persistNotes(); renderNotesList(); updateMeta(n);
+      }
+      function restoreRange() { if (savedRange) { const s = getSelection(); s.removeAllRanges(); s.addRange(savedRange); } }
+      document.addEventListener('selectionchange', () => { const s = getSelection(), ed = $('note-editor'); if (ed && s.rangeCount && ed.contains(s.anchorNode)) savedRange = s.getRangeAt(0).cloneRange(); });
+      window.addEventListener('pagehide', commitNote);
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { commitNote(); closeAllModals(); } });
+
+      function readData(f) { return new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(f); }); }
+      async function imageData(f) {
+        const src = await readData(f);
+        if (/gif|svg/.test(f.type)) return src;
+        return new Promise(res => { const im = new Image(); im.onerror = () => res(src); im.onload = () => {
+          const k = Math.min(1, 1600 / Math.max(im.width, im.height));
+          if (k === 1 && f.size < 500000) return res(src);
+          const c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+          c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+          res(c.toDataURL(f.type === 'image/png' ? 'image/png' : 'image/jpeg', 0.86));
+        }; im.src = src; });
+      }
+      async function attachFiles(files) {
+        const ed = $('note-editor'); if (!ed) return; ed.focus(); restoreRange();
+        for (const f of files) {
+          if (f.size > 12 * 1024 * 1024) { toast(f.name + ' is over 12 MB'); continue; }
+          if (f.type.startsWith('image/')) document.execCommand('insertHTML', false, `<img src="${await imageData(f)}" alt="${escapeHtml(f.name)}"><p><br></p>`);
+          else document.execCommand('insertHTML', false, `<p><a href="${await readData(f)}" download="${escapeHtml(f.name)}" class="file-chip">&#128206; ${escapeHtml(f.name)} &middot; ${Math.max(1, Math.round(f.size / 1024))} KB</a></p>`);
         }
-        const closeBtn = e.target.closest('[data-page-close]');
-        if (closeBtn) {
-          const id = Number(closeBtn.dataset.pageClose);
-          if (state.workspacePages.length > 1) {
-            state.workspacePages = state.workspacePages.filter(x => x.id !== id);
-            if (maximizedPageId === id) maximizedPageId = null;
-            persistState();
-            renderNotesWorkspace();
-          }
-          return;
+        scheduleSave();
+      }
+      function runCmd(cmd, arg) {
+        const ed = $('note-editor'); ed.focus(); restoreRange();
+        if (cmd === 'link') { const u = prompt('Link URL', 'https://'); if (u) document.execCommand('createLink', false, u); }
+        else if (cmd === 'checklist') { document.execCommand('insertUnorderedList'); const s = getSelection(); let el = s.anchorNode; el = el && (el.nodeType === 1 ? el : el.parentElement); const ul = el && el.closest('ul'); if (ul && ed.contains(ul)) ul.classList.toggle('todo'); }
+        else if (cmd === 'table') document.execCommand('insertHTML', false, '<table><tbody>' + '<tr><td><br></td><td><br></td><td><br></td></tr>'.repeat(3) + '</tbody></table><p><br></p>');
+        else if (cmd === 'image' || cmd === 'file') { const fi = $('note-file'); fi.accept = cmd === 'image' ? 'image/*' : ''; fi.click(); return; }
+        else if (cmd === 'hiliteColor') document.execCommand('hiliteColor', false, '#facc1588');
+        else document.execCommand(cmd, false, arg || null);
+        scheduleSave();
+      }
+      function selectImg(img) {
+        document.querySelectorAll('#note-editor img.sel').forEach(i => i.classList.remove('sel'));
+        selImg = img; const bar = $('img-bar');
+        if (!img) { bar.hidden = true; return; }
+        img.classList.add('sel'); bar.hidden = false;
+        const wrap = bar.parentElement, r = img.getBoundingClientRect(), w = wrap.getBoundingClientRect();
+        bar.style.top = (r.top - w.top + wrap.scrollTop + 8) + 'px'; bar.style.left = Math.max(8, r.left - w.left + 8) + 'px';
+      }
+
+      function calendarViewHtml() {
+        const y = calendarViewDate.getFullYear(), mo = calendarViewDate.getMonth();
+        const first = new Date(y, mo, 1).getDay(), days = new Date(y, mo + 1, 0).getDate(), today = todayISO(0);
+        const marks = [{ id: 'done', label: 'Studied', color: '#10b981' }, { id: 'mock', label: 'Mock', color: '#f59e0b' }, { id: 'rev', label: 'Revision', color: '#8b5cf6' }, { id: 'important', label: 'Target', color: '#f43f5e' }];
+        let cells = '<div></div>'.repeat(first);
+        for (let d = 1; d <= days; d++) {
+          const iso = `${y}-${String(mo + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const sel = iso === selectedCalendarISO, mk = marks.find(m => m.id === state.calendarMarks[iso]);
+          const dot = mk ? mk.color : ((state.calendarNotes[iso] || '').trim() ? 'var(--accent-text)' : '');
+          cells += `<button type="button" data-cal-day="${iso}" aria-label="${iso}" class="h-11 rounded-lg text-sm flex flex-col items-center justify-center cursor-pointer ${sel ? 'accent-bg text-white' : (iso === today ? 'border border-[var(--accent)]' : 'hover:bg-white/5 text-[var(--text-secondary)]')}"><span>${d}</span>${dot ? `<span class="w-1.5 h-1.5 rounded-full" style="background:${sel ? '#fff' : dot}"></span>` : ''}</button>`;
         }
-        const calNav = e.target.closest('[data-cal-nav]');
-        if (calNav) {
-          calendarViewDate.setMonth(calendarViewDate.getMonth() + Number(calNav.dataset.calNav));
-          renderNotesWorkspace();
-          return;
-        }
-        const calDay = e.target.closest('[data-cal-day]');
-        if (calDay) {
-          selectedCalendarISO = calDay.dataset.calDay;
-          renderNotesWorkspace();
-          return;
-        }
-        const calMark = e.target.closest('[data-cal-mark]');
-        if (calMark) {
-          const m = calMark.dataset.calMark;
-          if (state.calendarMarks[selectedCalendarISO] === m) {
-            delete state.calendarMarks[selectedCalendarISO];
-          } else {
-            state.calendarMarks[selectedCalendarISO] = m;
-          }
-          persistState();
-          renderNotesWorkspace();
-          return;
-        }
-        const presetBtn = e.target.closest('[data-notes-timer-preset]');
-        if (presetBtn) {
-          setTimerDuration(presetBtn.dataset.notesTimerPreset);
-          return;
-        }
-        if (e.target.closest('[data-notes-timer-start]')) {
-          document.getElementById('btn-timer-start').click();
-          return;
-        }
-        if (e.target.closest('[data-notes-timer-reset]')) {
-          setTimerDuration(state.timerMinutes || 50);
-          return;
-        }
+        const cur = state.calendarMarks[selectedCalendarISO] || '';
+        return `<div class="n-pad"><div class="cal-layout">
+          <div><div class="flex items-center justify-between mb-3"><button type="button" data-cal-nav="-1" class="header-btn" aria-label="Previous month">&lsaquo;</button><h3 class="font-semibold">${calendarViewDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</h3><button type="button" data-cal-nav="1" class="header-btn" aria-label="Next month">&rsaquo;</button></div>
+          <div class="grid grid-cols-7 gap-1 text-center text-xs text-[var(--text-muted)] mb-1"><div>S</div><div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div></div>
+          <div class="grid grid-cols-7 gap-1">${cells}</div></div>
+          <div class="flex flex-col gap-3"><div class="flex flex-wrap items-center justify-between gap-2"><h3 class="font-semibold accent-text">${selectedCalendarISO}</h3><div class="flex flex-wrap gap-1.5">${marks.map(m => `<button type="button" data-cal-mark="${m.id}" aria-pressed="${cur === m.id}" class="text-xs px-3 py-1 rounded-full border cursor-pointer ${cur === m.id ? 'text-white border-transparent' : 'border-[var(--border-subtle)] text-[var(--text-secondary)]'}" style="${cur === m.id ? `background:${m.color}` : ''}">${m.label}</button>`).join('')}</div></div>
+          <textarea id="cal-note" aria-label="Note for ${selectedCalendarISO}" placeholder="What did you study, what went wrong, what's next?" class="w-full min-h-[320px] flex-1 resize-y rounded-xl bg-[var(--bg-base)]/60 border border-[var(--border-subtle)] p-3 text-sm text-[var(--text-primary)]">${escapeHtml(state.calendarNotes[selectedCalendarISO] || '')}</textarea></div>
+        </div></div>`;
+      }
+      function timerViewHtml() {
+        return `<div class="n-pad"><div class="timer-view">
+          <input data-notes-timer-goal type="text" value="${escapeHtml(state.timerGoal || '')}" aria-label="Session goal" placeholder="Goal for this session (e.g., 25 Electrostatics PYQs)" class="w-full px-4 py-3 text-base rounded-xl bg-[var(--bg-base)]/60 border border-[var(--border-subtle)] text-[var(--text-primary)]" />
+          <div data-notes-timer-display class="timer-big accent-text" role="timer">${formatTimer(timerSecondsLeft)}</div>
+          <div class="flex flex-wrap items-center justify-center gap-2"><button type="button" data-notes-timer-preset="25" class="header-btn">25m</button><button type="button" data-notes-timer-preset="50" class="header-btn">50m</button><button type="button" data-notes-timer-preset="90" class="header-btn">90m</button><input data-notes-timer-mins type="number" min="1" max="360" value="${state.timerMinutes || 50}" aria-label="Custom minutes" class="w-16 px-2 py-1.5 text-sm text-center rounded-lg bg-[var(--bg-base)]/60 border border-[var(--border-subtle)] text-[var(--text-primary)]" /></div>
+          <div class="flex gap-3"><button type="button" data-notes-timer-start class="px-8 py-2.5 rounded-xl font-semibold text-white accent-bg cursor-pointer">${timerRunning ? 'Pause' : 'Start'}</button><button type="button" data-notes-timer-reset class="header-btn">Reset</button></div>
+          <label class="flex items-center gap-2 text-sm text-[var(--text-secondary)] cursor-pointer"><input id="chk-timer-in-notes-only" type="checkbox" class="tracker-check" ${state.settings.showTimer === false ? 'checked' : ''} /> Hide the timer bar on the dashboard</label>
+        </div></div>`;
+      }
+
+      // ---- wiring ----
+      $('btn-notes').addEventListener('click', () => { renderNotesList(); renderNotesMain(); openModal('notes-modal'); });
+      $('btn-close-notes').addEventListener('click', commitNote);
+      $('btn-new-note').addEventListener('click', () => { const n = newNote(); notes.unshift(n); persistNotes(); notesQuery = ''; $('notes-search').value = ''; setView('note', n.id); const t = $('note-title'); if (t) { t.focus(); t.select(); } });
+      $('notes-search').addEventListener('input', (e) => { notesQuery = e.target.value; renderNotesList(); });
+      document.querySelector('.notes-side').addEventListener('click', (e) => {
+        const nb = e.target.closest('[data-note]'); if (nb) return setView('note', nb.dataset.note);
+        const vb = e.target.closest('[data-nview]'); if (vb) setView(vb.dataset.nview);
       });
+      $('note-file').addEventListener('change', (e) => { attachFiles([...e.target.files]); e.target.value = ''; });
+
+      const nmain = $('notes-main');
+      nmain.addEventListener('mousedown', (e) => { if (e.target.closest('.n-toolbar') && !e.target.closest('input')) e.preventDefault(); });
+      nmain.addEventListener('input', (e) => {
+        if (e.target.id === 'note-editor') scheduleSave();
+        else if (e.target.id === 'note-title') scheduleSave();
+        else if (e.target.id === 'cal-note') { state.calendarNotes[selectedCalendarISO] = e.target.value; persistState(); }
+        else if (e.target.matches('[data-notes-timer-goal]')) { state.timerGoal = e.target.value; $('input-timer-goal').value = state.timerGoal; persistState(); }
+        else if (e.target.id === 'note-color') { const ed = $('note-editor'); ed.focus(); restoreRange(); document.execCommand('foreColor', false, e.target.value); scheduleSave(); }
+      });
+      nmain.addEventListener('change', (e) => {
+        if (e.target.matches('[data-notes-timer-mins]')) setTimerDuration(e.target.value);
+        else if (e.target.id === 'chk-timer-in-notes-only') { state.settings.showTimer = !e.target.checked; applyTheme(); syncSettingsInputs(); persistState(); }
+      });
+      nmain.addEventListener('paste', (e) => { const f = [...(e.clipboardData?.files || [])]; if (f.length) { e.preventDefault(); attachFiles(f); } });
+      nmain.addEventListener('dragover', (e) => { if (e.target.closest('#note-editor')) e.preventDefault(); });
+      nmain.addEventListener('drop', (e) => { if (e.dataTransfer?.files?.length && e.target.closest('#note-editor')) { e.preventDefault(); attachFiles([...e.dataTransfer.files]); } });
+      nmain.addEventListener('click', (e) => {
+        const t = e.target;
+        const cmd = t.closest('[data-cmd]'); if (cmd) return runCmd(cmd.dataset.cmd, cmd.dataset.arg);
+        const sz = t.closest('[data-imgsz]');
+        if (sz && selImg) { if (sz.dataset.imgsz === 'del') { selImg.remove(); selectImg(null); } else { selImg.style.width = sz.dataset.imgsz + '%'; selImg.style.height = 'auto'; selectImg(selImg); } return scheduleSave(); }
+        if (t.closest('[data-note-pin]')) { const n = currentNote(); n.pinned = !n.pinned; commitNote(); persistNotes(); renderNotesList(); renderNotesMain(); return; }
+        const del = t.closest('[data-note-del]');
+        if (del) {
+          if (!deleteArmed) { deleteArmed = true; del.textContent = 'Click again to confirm'; setTimeout(() => { deleteArmed = false; if (del.isConnected) del.textContent = 'Delete'; }, 3000); return; }
+          notes = notes.filter(n => String(n.id) !== String(notesView.id));
+          if (!notes.length) notes.push(newNote('Quick Notes'));
+          persistNotes(); notesView = { kind: 'note', id: notes[0].id }; renderNotesList(); renderNotesMain(); return;
+        }
+        if (t.closest('#note-editor')) {
+          if (t.tagName === 'IMG') selectImg(t); else selectImg(null);
+          const li = t.closest('ul.todo > li');
+          if (li && t === li && e.offsetX < 28) { li.classList.toggle('done'); scheduleSave(); }
+          return;
+        }
+        const nav = t.closest('[data-cal-nav]'); if (nav) { calendarViewDate.setMonth(calendarViewDate.getMonth() + Number(nav.dataset.calNav)); return renderNotesMain(); }
+        const day = t.closest('[data-cal-day]'); if (day) { selectedCalendarISO = day.dataset.calDay; return renderNotesMain(); }
+        const mk = t.closest('[data-cal-mark]');
+        if (mk) { if (state.calendarMarks[selectedCalendarISO] === mk.dataset.calMark) delete state.calendarMarks[selectedCalendarISO]; else state.calendarMarks[selectedCalendarISO] = mk.dataset.calMark; persistState(); return renderNotesMain(); }
+        const pre = t.closest('[data-notes-timer-preset]'); if (pre) return setTimerDuration(pre.dataset.notesTimerPreset);
+        if (t.closest('[data-notes-timer-start]')) return $('btn-timer-start').click();
+        if (t.closest('[data-notes-timer-reset]')) return setTimerDuration(state.timerMinutes || 50);
+      });
+      setTimeout(loadNotes, 0);
 
       // Init
       loadInitialState();

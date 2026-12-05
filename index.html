@@ -233,6 +233,19 @@
       grid-template-columns: minmax(88px, 1.4fr) repeat(var(--core-cols, 3), 28px) minmax(56px, 0.9fr);
     }
 
+    .tier-badge {
+      font-size: 9.5px;
+      line-height: 1;
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      flex-shrink: 0;
+    }
+    .tier-1 { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.28); }
+    .tier-2 { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.26); }
+    .tier-3 { background: rgba(148, 163, 184, 0.14); color: var(--text-muted); border: 1px solid var(--border-subtle); }
+
     @media (min-width: 640px) {
       .chapter-grid {
         gap: 6px;
@@ -252,6 +265,7 @@
         <div class="flex items-baseline gap-2.5">
           <h1 class="text-xl sm:text-2xl font-bold tracking-tight">JEE Tracker</h1>
           <span id="overall-pct" class="text-lg sm:text-xl font-bold accent-text">0%</span>
+          <span id="progress-mode-pill" class="text-[10px] px-2 py-0.5 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-secondary)] font-medium">JEE Weighted</span>
         </div>
         <div class="w-full sm:w-auto sm:flex-1 max-w-[340px] h-2 rounded-full bg-[var(--bg-elevated)] overflow-hidden border border-[var(--border-subtle)]">
           <div id="overall-bar" class="h-full accent-bg transition-all duration-300" style="width: 0%"></div>
@@ -270,6 +284,10 @@
           <span>Graphs</span>
         </button>
 
+        <button id="btn-notes" type="button" class="header-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>Notes</span>
+        </button>
         <button id="btn-how-to-use" type="button" class="header-btn">How to use</button>
         <button id="btn-remarks" type="button" class="header-btn">
           <span>Remarks</span>
@@ -355,6 +373,7 @@
           <h2 class="text-sm font-semibold">Completion Breakdown</h2>
           <select id="pie-mode-select" class="text-xs bg-[var(--bg-elevated)] border border-[var(--border-subtle)] rounded-md px-2 py-1 text-[var(--text-secondary)] outline-none">
             <option value="overall">Done vs Remaining</option>
+            <option value="tiers">By Weightage Tier (T1/T2/T3)</option>
             <option value="subjects">By Subject (Completed)</option>
             <option value="categories">Theory / PYQ / Rev / Books</option>
           </select>
@@ -383,8 +402,7 @@
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
         </div>
         <div class="flex-1 min-w-0">
-          <div class="text-[11px] uppercase tracking-wider font-semibold text-[var(--text-muted)]">Study Timer &amp; Session Goal</div>
-          <input id="input-timer-goal" type="text" placeholder="Write your goal for this session (e.g., 25 Electrostatics PYQs)..." class="w-full mt-0.5 bg-transparent text-sm font-medium text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-none border-b border-transparent focus:border-[var(--accent)] pb-0.5" />
+          <input id="input-timer-goal" type="text" placeholder="Write your goal for this session (e.g., 25 Electrostatics PYQs)..." class="w-full bg-transparent text-sm font-medium text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-none border-b border-transparent focus:border-[var(--accent)] py-0.5" />
         </div>
       </div>
 
@@ -635,6 +653,21 @@
               </div>
               <input id="chk-timer-enabled" type="checkbox" class="tracker-check" />
             </label>
+            <label class="flex items-center justify-between gap-3 cursor-pointer">
+              <div>
+                <div class="text-sm font-medium">Show Weightage Tier Badges (T1 / T2 / T3)</div>
+                <div class="text-xs text-[var(--text-muted)]">Display JEE Main priority tier next to each chapter</div>
+              </div>
+              <input id="chk-show-tiers" type="checkbox" class="tracker-check" />
+            </label>
+            <div class="pt-2 border-t border-[var(--border-subtle)]">
+              <label class="block text-xs font-medium text-[var(--text-secondary)] mb-1">Progress Calculation Method</label>
+              <select id="select-progress-mode" class="w-full px-2.5 py-2 text-xs rounded-lg bg-[var(--bg-base)] border border-[var(--border-subtle)] text-[var(--text-primary)] outline-none">
+                <option value="weighted">JEE Weightage + Task Readiness (T1=3x, T2=2x, T3=1x; PYQ 35%, Theory 25%, Rev 25%, Books 15%)</option>
+                <option value="readiness">Equal Chapters + Task Readiness (All chapters 1x; PYQ 35%, Theory 25%, Rev 25%, Books 15%)</option>
+                <option value="checklist">Raw Checklist Count (Every checkbox &amp; book = 1)</option>
+              </select>
+            </div>
             <div class="grid grid-cols-2 gap-2.5 pt-1 border-t border-[var(--border-subtle)]">
               <div>
                 <label class="block text-[11px] text-[var(--text-secondary)] mb-1">Weekly Goal (items)</label>
@@ -698,6 +731,28 @@
         <button id="btn-add-remark" type="button" class="px-3.5 py-2 rounded-lg text-xs font-semibold text-white accent-bg cursor-pointer">Add</button>
       </div>
       <div id="remarks-list" class="mt-3 space-y-2 overflow-y-auto flex-1 pr-1"></div>
+    </div>
+  </div>
+
+  <!-- Notes & 4-Page Workspace Modal -->
+  <div id="notes-modal" class="modal-backdrop">
+    <div class="surface-card w-full max-w-6xl p-4 sm:p-5 shadow-2xl max-h-[92vh] flex flex-col">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border-subtle)]">
+        <div class="flex items-center gap-3">
+          <h3 class="text-base sm:text-lg font-semibold">Notes &amp; Study Workspace</h3>
+          <span class="text-xs text-[var(--text-muted)] hidden sm:inline">Up to 4 pages in one view</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="inline-flex items-center gap-2 text-xs text-[var(--text-secondary)] cursor-pointer mr-1">
+            <input id="chk-timer-in-notes-only" type="checkbox" class="tracker-check" />
+            <span>Show timer here instead of dashboard</span>
+          </label>
+          <button id="btn-add-workspace-page" type="button" class="header-btn text-xs">+ Add Page</button>
+          <button type="button" class="close-modal text-[var(--text-muted)] hover:text-[var(--text-primary)] text-xl leading-none cursor-pointer px-1">&times;</button>
+        </div>
+      </div>
+
+      <div id="notes-workspace-grid" class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3 overflow-y-auto flex-1 pr-0.5"></div>
     </div>
   </div>
 
@@ -779,6 +834,49 @@
         }
       };
 
+      const CHAPTER_TIERS = {
+        // Physics
+        'Geometrical Optics': 1, 'Wave Optics': 1, 'Electrostatics': 1, 'Capacitance': 1,
+        'Current Electricity': 1, 'Magnetic Effect of Current': 1, 'Magnetic Effects of Matter': 1,
+        'Atomic Physics': 1, 'Dual Nature': 1, 'Nuclear Physics': 1, 'Rotational Motion': 1,
+        'EMI': 2, 'Alternating Current': 2, 'Thermodynamics': 2, 'KTG': 2,
+        'Properties of Matter': 2, 'Fluids': 2, 'Units & Measurements': 2, 'Semiconductor': 2,
+        'Kinematics': 2, 'NLM & Friction': 2, 'Electromagnetic Waves': 2,
+        'WPE & Circular Motion': 3, 'SHM': 3, 'Strings & Sound': 3, 'Centre of Mass': 3,
+        'Gravitation': 3, 'Thermal Properties of Matter': 3, 'Experimental Skills': 3,
+        // Chemistry
+        'Coordination': 1, 'GOC': 1, 'Chemical Bonding': 1, 'Periodic Table': 1,
+        'Chemical Kinetics': 1, 'Electrochemistry': 1, 'Aldehyde & Ketone': 1, 'Biomolecules': 1,
+        'Liquid Solution': 2, 'Atomic Structure': 2, 'Mole Concept': 2, 'Ionic Equilibrium': 2,
+        'Chemical Equilibrium': 2, 'Hydrocarbon': 2, 'Amines': 2, 'Alkyl Halide': 2,
+        'Alcohol, Phenol, Ethers': 2, 'd & f-Block': 2, 'Purification & Characterisation': 2,
+        'Redox & Equivalent Concept': 3, 'Isomerism': 3, 'p-Block': 3, 'Salt Analysis': 3,
+        'Carboxylic Acid & its Derivatives': 3,
+        'Solid State': 3, 'Surface Chemistry': 3, 'Metallurgy': 3,
+        's-Block & Hydrogen': 3, 'Polymers': 3, 'Practical Organic Chemistry': 3,
+        // Maths
+        'Matrices': 1, 'Determinants': 1, 'Vector': 1, '3D': 1,
+        'Sequence & Series': 1, 'Permutation & Combination': 1, 'Definite Integration': 1,
+        'Differential Equations': 1, 'Function': 1,
+        'Quadratic Equations': 2, 'Complex Numbers': 2, 'Binomial Theorem': 2,
+        'Continuity & Differentiability': 2, 'Differentiation': 2, 'Limits': 2,
+        'Area Under Curve': 2, 'Application of Derivatives': 2, 'Probability': 2,
+        'Statistics': 2, 'Straight Lines': 2, 'Circle': 2,
+        'Parabola': 3, 'Ellipse': 3, 'Hyperbola': 3,
+        'Trigonometric Functions': 3, 'Trigonometric Equations': 3,
+        'Indefinite Integration': 3, 'ITF': 3, 'Basic Maths & Sets': 3, 'Relations': 3
+      };
+
+      function getChapterTier(chapName) {
+        return CHAPTER_TIERS[chapName] || 2;
+      }
+
+      function getTierWeight(tier) {
+        if (tier === 1) return 3;
+        if (tier === 2) return 2;
+        return 1;
+      }
+
       const THEME_PRESETS = {
         obsidian: {
           bgBase: '#09090b', bgSurface: '#111114', bgElevated: '#18181c',
@@ -825,6 +923,14 @@
           pieMode: 'overall',
           timerGoal: '',
           timerMinutes: 50,
+          workspacePages: [
+            { id: 1, type: 'note', title: 'Quick Notes', content: '' },
+            { id: 2, type: 'note', title: 'Formulas & Mistakes', content: '' },
+            { id: 3, type: 'timer', title: 'Study Timer', content: '' },
+            { id: 4, type: 'calendar', title: 'Calendar & Daily Notes', content: '' }
+          ],
+          calendarNotes: {},
+          calendarMarks: {},
           settings: {
             themePreset: 'obsidian',
             accentColor: '#2563eb',
@@ -836,6 +942,8 @@
             glassSat: 140,
             glassBorder: 10,
             showTimer: true,
+            showTiers: true,
+            progressMode: 'weighted',
             bgEnabled: false,
             bgImage: '',
             bgOpacity: 86,
@@ -1162,9 +1270,26 @@
         return Array.from(new Set([...subBooks, ...secBooks]));
       }
 
+      function computeChapterReadiness(p, secBooks, advEnabled) {
+        const pyqScore = advEnabled
+          ? ((p.pyq ? 0.5 : 0) + (p.advPyq ? 0.5 : 0))
+          : (p.pyq ? 1 : 0);
+        let earned = (p.theory ? 0.25 : 0) + (pyqScore * 0.35) + (p.revision ? 0.25 : 0);
+        let maxScore = 0.85;
+        if (secBooks.length > 0) {
+          const booksDone = secBooks.filter(b => p.books && p.books[b]).length;
+          earned += (booksDone / secBooks.length) * 0.15;
+          maxScore = 1.0;
+        }
+        return earned / maxScore;
+      }
+
       function computeStats() {
+        const mode = state.settings.progressMode || 'weighted';
         let totalTasks = 0;
         let doneTasks = 0;
+        let totalScore = 0;
+        let maxScore = 0;
         const subjectStats = {};
         const categoryStats = {
           theory: { done: 0, total: 0 },
@@ -1172,55 +1297,97 @@
           revision: { done: 0, total: 0 },
           books: { done: 0, total: 0 }
         };
+        const tierStats = {
+          1: { earned: 0, max: 0 },
+          2: { earned: 0, max: 0 },
+          3: { earned: 0, max: 0 }
+        };
 
         Object.keys(state.syllabus).forEach((subKey) => {
           const sub = state.syllabus[subKey];
           let subTotal = 0;
           let subDone = 0;
+          let subEarned = 0;
+          let subMax = 0;
 
           sub.sections.forEach((sec) => {
             if (sec.advOnly && !state.settings.enableAdvChapters) return;
+            const secBooks = getSectionBooks(sub, sec);
             sec.chapters.forEach((chap) => {
               const p = getChapterProgress(getChapterKey(subKey, sec.name, chap));
               const coreKeys = state.settings.enableAdvPyq ? ['theory', 'pyq', 'advPyq', 'revision'] : ['theory', 'pyq', 'revision'];
+              let chapDoneCount = 0;
+              let chapTotalCount = 0;
+
               coreKeys.forEach((k) => {
                 subTotal++;
                 totalTasks++;
+                chapTotalCount++;
                 const catKey = k === 'advPyq' ? 'pyq' : k;
                 categoryStats[catKey].total++;
                 if (p[k]) {
                   subDone++;
                   doneTasks++;
+                  chapDoneCount++;
                   categoryStats[catKey].done++;
                 }
               });
-              getSectionBooks(sub, sec).forEach((b) => {
+
+              secBooks.forEach((b) => {
                 subTotal++;
                 totalTasks++;
+                chapTotalCount++;
                 categoryStats.books.total++;
                 if (p.books && p.books[b]) {
                   subDone++;
                   doneTasks++;
+                  chapDoneCount++;
                   categoryStats.books.done++;
                 }
               });
+
+              const tier = getChapterTier(chap);
+              const weight = mode === 'weighted' ? getTierWeight(tier) : 1;
+              const readiness = mode === 'checklist'
+                ? (chapTotalCount > 0 ? chapDoneCount / chapTotalCount : 0)
+                : computeChapterReadiness(p, secBooks, state.settings.enableAdvPyq);
+
+              subEarned += readiness * weight;
+              subMax += weight;
+              totalScore += readiness * weight;
+              maxScore += weight;
+
+              tierStats[tier].earned += readiness;
+              tierStats[tier].max += 1;
             });
           });
+
+          const subPct = mode === 'checklist'
+            ? (subTotal > 0 ? Math.round((subDone / subTotal) * 100) : 0)
+            : (subMax > 0 ? Math.round((subEarned / subMax) * 100) : 0);
 
           subjectStats[subKey] = {
             name: sub.name,
             done: subDone,
             total: subTotal,
-            pct: subTotal > 0 ? Math.round((subDone / subTotal) * 100) : 0
+            earned: subEarned,
+            max: subMax,
+            pct: subPct
           };
         });
 
+        const overallPct = mode === 'checklist'
+          ? (totalTasks > 0 ? Math.round((doneTasks / totalTasks) * 100) : 0)
+          : (maxScore > 0 ? Math.round((totalScore / maxScore) * 100) : 0);
+
         return {
+          mode,
           totalTasks,
           doneTasks,
-          overallPct: totalTasks > 0 ? Math.round((doneTasks / totalTasks) * 100) : 0,
+          overallPct,
           subjectStats,
-          categoryStats
+          categoryStats,
+          tierStats
         };
       }
 
@@ -1249,6 +1416,9 @@
         document.getElementById('overall-pct').textContent = `${stats.overallPct}%`;
         document.getElementById('overall-bar').style.width = `${stats.overallPct}%`;
         document.getElementById('total-checked-ratio').textContent = `${stats.doneTasks} / ${stats.totalTasks}`;
+        const modeLabels = { weighted: 'JEE Weighted', readiness: 'Task Readiness', checklist: 'Raw Count' };
+        const modePill = document.getElementById('progress-mode-pill');
+        if (modePill) modePill.textContent = modeLabels[stats.mode] || 'JEE Weighted';
 
         Object.keys(state.syllabus).forEach((subKey) => {
           const sub = state.syllabus[subKey];
@@ -1328,7 +1498,10 @@
 
               sectionsHtml += `
                 <div class="chapter-grid py-1.5 text-xs hover:bg-white/[0.02] rounded" style="--core-cols: ${state.settings.enableAdvPyq ? 4 : 3};">
-                  <div class="truncate pr-1 text-[var(--text-primary)]" title="${escapeHtml(chap)}">${escapeHtml(chap)}</div>
+                  <div class="flex items-center gap-1.5 min-w-0 pr-1" title="${escapeHtml(chap)} (Tier ${getChapterTier(chap)})">
+                    ${state.settings.showTiers !== false ? `<span class="tier-badge tier-${getChapterTier(chap)}">T${getChapterTier(chap)}</span>` : ''}
+                    <span class="truncate text-[var(--text-primary)]">${escapeHtml(chap)}</span>
+                  </div>
                   <div class="flex justify-center"><input type="checkbox" data-action="toggle-core" data-key="${encodeURIComponent(key)}" data-field="theory" class="tracker-check" ${p.theory ? 'checked' : ''} /></div>
                   <div class="flex justify-center"><input type="checkbox" data-action="toggle-core" data-key="${encodeURIComponent(key)}" data-field="pyq" class="tracker-check" ${p.pyq ? 'checked' : ''} /></div>
                   ${state.settings.enableAdvPyq ? `<div class="flex justify-center"><input type="checkbox" data-action="toggle-core" data-key="${encodeURIComponent(key)}" data-field="advPyq" class="tracker-check" ${p.advPyq ? 'checked' : ''} /></div>` : ''}
@@ -1403,9 +1576,26 @@
         ];
 
         if (state.pieMode === 'overall') {
-          pieLabels = ['Completed', 'Remaining'];
-          pieData = [stats.doneTasks, Math.max(0, stats.totalTasks - stats.doneTasks)];
+          pieLabels = ['Prepared %', 'Remaining %'];
+          pieData = [stats.overallPct, Math.max(0, 100 - stats.overallPct)];
           pieColors = [accent, remainingTrack];
+        } else if (state.pieMode === 'tiers') {
+          const t1Pct = stats.tierStats[1].max > 0 ? Math.round((stats.tierStats[1].earned / stats.tierStats[1].max) * 100) : 0;
+          const t2Pct = stats.tierStats[2].max > 0 ? Math.round((stats.tierStats[2].earned / stats.tierStats[2].max) * 100) : 0;
+          const t3Pct = stats.tierStats[3].max > 0 ? Math.round((stats.tierStats[3].earned / stats.tierStats[3].max) * 100) : 0;
+          pieLabels = [`Tier 1 (${t1Pct}%)`, `Tier 2 (${t2Pct}%)`, `Tier 3 (${t3Pct}%)`];
+          pieData = [
+            Math.round(stats.tierStats[1].earned * 10) / 10,
+            Math.round(stats.tierStats[2].earned * 10) / 10,
+            Math.round(stats.tierStats[3].earned * 10) / 10
+          ];
+          if (pieData.every(v => v === 0)) {
+            pieLabels = ['No items checked yet'];
+            pieData = [1];
+            pieColors = [emptyTrack];
+          } else {
+            pieColors = themePalette.slice(0, 3);
+          }
         } else if (state.pieMode === 'subjects') {
           pieLabels = ['Physics', 'Chemistry', 'Maths'];
           pieData = [
@@ -1650,6 +1840,8 @@
         document.getElementById('input-glass-border').value = s.glassBorder ?? 10;
         document.getElementById('glass-border-val').textContent = `${s.glassBorder ?? 10}%`;
         document.getElementById('chk-timer-enabled').checked = s.showTimer !== false;
+        document.getElementById('chk-show-tiers').checked = s.showTiers !== false;
+        document.getElementById('select-progress-mode').value = s.progressMode || 'weighted';
         document.getElementById('input-bg-opacity').value = s.bgOpacity;
         document.getElementById('bg-opacity-val').textContent = `${s.bgOpacity}%`;
         document.getElementById('input-bg-blur').value = s.bgBlur;
@@ -2163,6 +2355,18 @@
         persistState();
       });
 
+      document.getElementById('chk-show-tiers').addEventListener('change', (e) => {
+        state.settings.showTiers = e.target.checked;
+        persistState();
+        renderSubjects();
+      });
+
+      document.getElementById('select-progress-mode').addEventListener('change', (e) => {
+        state.settings.progressMode = e.target.value;
+        persistState();
+        renderSubjects();
+      });
+
       // Focus Timer with Written Goal
       let timerInterval = null;
       let timerSecondsLeft = 50 * 60;
@@ -2194,8 +2398,12 @@
       }
 
       function updateTimerUI() {
-        document.getElementById('timer-display').textContent = formatTimer(timerSecondsLeft);
-        document.getElementById('btn-timer-start').textContent = timerRunning ? 'Pause' : 'Start';
+        const formatted = formatTimer(timerSecondsLeft);
+        const startLabel = timerRunning ? 'Pause' : 'Start';
+        document.getElementById('timer-display').textContent = formatted;
+        document.getElementById('btn-timer-start').textContent = startLabel;
+        document.querySelectorAll('[data-notes-timer-display]').forEach(el => { el.textContent = formatted; });
+        document.querySelectorAll('[data-notes-timer-start]').forEach(el => { el.textContent = startLabel; });
       }
 
       function setTimerDuration(mins) {
@@ -2205,6 +2413,7 @@
         state.timerMinutes = m;
         timerSecondsLeft = m * 60;
         document.getElementById('input-timer-mins').value = m;
+        document.querySelectorAll('[data-notes-timer-mins]').forEach(el => { el.value = m; });
         persistState();
         updateTimerUI();
       }
@@ -2250,6 +2459,278 @@
 
       document.getElementById('btn-timer-reset').addEventListener('click', () => {
         setTimerDuration(state.timerMinutes || 50);
+      });
+
+      // Notes 4-Page Workspace + Calendar + Synced Timer
+      let calendarViewDate = new Date();
+      let selectedCalendarISO = todayISO(0);
+      let maximizedPageId = null;
+
+      function ensureWorkspaceDefaults() {
+        if (!Array.isArray(state.workspacePages) || state.workspacePages.length === 0) {
+          state.workspacePages = defaultState().workspacePages;
+        }
+        if (!state.calendarNotes || typeof state.calendarNotes !== 'object') state.calendarNotes = {};
+        if (!state.calendarMarks || typeof state.calendarMarks !== 'object') state.calendarMarks = {};
+      }
+
+      function renderNotesWorkspace() {
+        ensureWorkspaceDefaults();
+        const grid = document.getElementById('notes-workspace-grid');
+        const addBtn = document.getElementById('btn-add-workspace-page');
+        const chkTimerOnly = document.getElementById('chk-timer-in-notes-only');
+        if (chkTimerOnly) chkTimerOnly.checked = state.settings.showTimer === false;
+
+        const pagesToRender = maximizedPageId
+          ? state.workspacePages.filter(p => p.id === maximizedPageId)
+          : state.workspacePages;
+
+        if (addBtn) {
+          addBtn.disabled = state.workspacePages.length >= 4;
+          addBtn.classList.toggle('opacity-40', state.workspacePages.length >= 4);
+        }
+
+        if (pagesToRender.length === 1) {
+          grid.className = 'mt-3 grid grid-cols-1 gap-3 overflow-y-auto flex-1 pr-0.5';
+        } else {
+          grid.className = 'mt-3 grid grid-cols-1 md:grid-cols-2 gap-3 overflow-y-auto flex-1 pr-0.5';
+        }
+
+        grid.innerHTML = pagesToRender.map((page) => {
+          const isMax = maximizedPageId === page.id;
+          let bodyHtml = '';
+
+          if (page.type === 'note') {
+            bodyHtml = `
+              <textarea data-page-note="${page.id}" placeholder="Write notes, formulas, or daily targets here..." class="w-full h-56 flex-1 resize-none rounded-lg bg-[var(--bg-base)]/60 border border-[var(--border-subtle)] p-2.5 text-xs sm:text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-none focus:border-[var(--accent)]">${escapeHtml(page.content || '')}</textarea>
+            `;
+          } else if (page.type === 'timer') {
+            bodyHtml = `
+              <div class="flex flex-col justify-between gap-3 h-full min-h-[210px] py-1">
+                <div>
+                  <input data-notes-timer-goal type="text" value="${escapeHtml(state.timerGoal || '')}" placeholder="Write your goal for this session..." class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg bg-[var(--bg-base)]/60 border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-none focus:border-[var(--accent)]" />
+                </div>
+                <div class="flex flex-col items-center justify-center py-2">
+                  <div data-notes-timer-display class="text-4xl sm:text-5xl font-bold tabular-nums tracking-tight accent-text">${formatTimer(timerSecondsLeft)}</div>
+                  <div class="flex flex-wrap items-center justify-center gap-1.5 mt-3">
+                    <button type="button" data-notes-timer-preset="25" class="header-btn text-xs px-2.5 py-1">25m</button>
+                    <button type="button" data-notes-timer-preset="50" class="header-btn text-xs px-2.5 py-1">50m</button>
+                    <button type="button" data-notes-timer-preset="90" class="header-btn text-xs px-2.5 py-1">90m</button>
+                    <input data-notes-timer-mins type="number" min="1" max="360" value="${state.timerMinutes || 50}" class="w-14 px-2 py-1 text-xs text-center rounded-lg bg-[var(--bg-base)]/60 border border-[var(--border-subtle)] text-[var(--text-primary)] outline-none" />
+                  </div>
+                </div>
+                <div class="flex items-center justify-center gap-2">
+                  <button type="button" data-notes-timer-start class="px-5 py-1.5 rounded-lg text-xs font-semibold text-white accent-bg cursor-pointer">${timerRunning ? 'Pause' : 'Start'}</button>
+                  <button type="button" data-notes-timer-reset class="header-btn text-xs px-3 py-1.5">Reset</button>
+                </div>
+              </div>
+            `;
+          } else if (page.type === 'calendar') {
+            bodyHtml = buildCalendarPanelHtml();
+          }
+
+          return `
+            <div class="elevated-card p-3 flex flex-col gap-2.5 min-h-[270px]">
+              <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border-subtle)]">
+                <input data-page-title="${page.id}" type="text" value="${escapeHtml(page.title || 'Page')}" class="bg-transparent text-xs sm:text-sm font-semibold text-[var(--text-primary)] outline-none border-b border-transparent focus:border-[var(--accent)] min-w-0 flex-1" />
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <select data-page-type="${page.id}" class="text-[11px] bg-[var(--bg-base)]/70 border border-[var(--border-subtle)] rounded-md px-1.5 py-1 text-[var(--text-secondary)] outline-none cursor-pointer">
+                    <option value="note" ${page.type === 'note' ? 'selected' : ''}>Note</option>
+                    <option value="timer" ${page.type === 'timer' ? 'selected' : ''}>Timer</option>
+                    <option value="calendar" ${page.type === 'calendar' ? 'selected' : ''}>Calendar</option>
+                  </select>
+                  <button type="button" data-page-max="${page.id}" class="header-btn text-[11px] px-2 py-0.5" title="${isMax ? 'Restore 4-up' : 'Maximize'}">${isMax ? 'Grid' : 'Max'}</button>
+                  ${state.workspacePages.length > 1 ? `<button type="button" data-page-close="${page.id}" class="text-rose-400 hover:text-rose-300 text-sm font-bold px-1 cursor-pointer" title="Remove page">&times;</button>` : ''}
+                </div>
+              </div>
+              <div class="flex-1 flex flex-col">${bodyHtml}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function buildCalendarPanelHtml() {
+        const year = calendarViewDate.getFullYear();
+        const month = calendarViewDate.getMonth();
+        const monthName = calendarViewDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+        const firstDay = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const todayStr = todayISO(0);
+
+        const markTypes = [
+          { id: 'done', label: 'Studied', color: '#10b981' },
+          { id: 'mock', label: 'Mock', color: '#f59e0b' },
+          { id: 'rev', label: 'Revision', color: '#8b5cf6' },
+          { id: 'important', label: 'Target', color: '#f43f5e' }
+        ];
+
+        let cells = '';
+        for (let i = 0; i < firstDay; i++) {
+          cells += '<div></div>';
+        }
+        for (let d = 1; d <= daysInMonth; d++) {
+          const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const isSelected = iso === selectedCalendarISO;
+          const isToday = iso === todayStr;
+          const mark = state.calendarMarks[iso];
+          const hasNote = !!(state.calendarNotes[iso] && state.calendarNotes[iso].trim());
+          const markObj = markTypes.find(m => m.id === mark);
+          const dotColor = markObj ? markObj.color : (hasNote ? 'var(--accent-text)' : '');
+
+          cells += `
+            <button type="button" data-cal-day="${iso}" class="relative h-7 rounded-md text-[11px] font-medium flex flex-col items-center justify-center cursor-pointer transition-all ${isSelected ? 'accent-bg text-white' : (isToday ? 'border border-[var(--accent)] text-[var(--text-primary)]' : 'hover:bg-white/5 text-[var(--text-secondary)]')}">
+              <span>${d}</span>
+              ${dotColor ? `<span class="w-1.5 h-1.5 rounded-full mt-0.5" style="background:${isSelected ? '#fff' : dotColor};"></span>` : ''}
+            </button>
+          `;
+        }
+
+        const selMark = state.calendarMarks[selectedCalendarISO] || '';
+        const selNote = state.calendarNotes[selectedCalendarISO] || '';
+        const markButtons = markTypes.map((m) => {
+          const active = selMark === m.id;
+          return `<button type="button" data-cal-mark="${m.id}" class="text-[10px] px-2 py-0.5 rounded-full border cursor-pointer ${active ? 'text-white border-transparent' : 'border-[var(--border-subtle)] text-[var(--text-secondary)]'}" style="${active ? `background:${m.color};` : ''}">${m.label}</button>`;
+        }).join('');
+
+        return `
+          <div class="flex flex-col gap-2 h-full">
+            <div class="flex items-center justify-between">
+              <button type="button" data-cal-nav="-1" class="header-btn text-xs px-2 py-0.5">&lsaquo;</button>
+              <span class="text-xs font-semibold">${monthName}</span>
+              <button type="button" data-cal-nav="1" class="header-btn text-xs px-2 py-0.5">&rsaquo;</button>
+            </div>
+            <div class="grid grid-cols-7 gap-1 text-center text-[10px] text-[var(--text-muted)]">
+              <div>S</div><div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div>
+            </div>
+            <div class="grid grid-cols-7 gap-1">${cells}</div>
+            <div class="pt-2 border-t border-[var(--border-subtle)] space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-1">
+                <span class="text-[11px] font-medium accent-text">${selectedCalendarISO}</span>
+                <div class="flex flex-wrap gap-1">${markButtons}</div>
+              </div>
+              <textarea data-cal-note-input rows="2" placeholder="Write note for ${selectedCalendarISO}..." class="w-full resize-none rounded-lg bg-[var(--bg-base)]/60 border border-[var(--border-subtle)] p-2 text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-none focus:border-[var(--accent)]">${escapeHtml(selNote)}</textarea>
+            </div>
+          </div>
+        `;
+      }
+
+      document.getElementById('btn-notes').addEventListener('click', () => {
+        renderNotesWorkspace();
+        openModal('notes-modal');
+      });
+
+      document.getElementById('chk-timer-in-notes-only').addEventListener('change', (e) => {
+        state.settings.showTimer = !e.target.checked;
+        applyTheme();
+        syncSettingsInputs();
+        persistState();
+      });
+
+      document.getElementById('btn-add-workspace-page').addEventListener('click', () => {
+        ensureWorkspaceDefaults();
+        if (state.workspacePages.length >= 4) return;
+        const nextNum = state.workspacePages.length + 1;
+        state.workspacePages.push({
+          id: Date.now(),
+          type: 'note',
+          title: `Note Page ${nextNum}`,
+          content: ''
+        });
+        maximizedPageId = null;
+        persistState();
+        renderNotesWorkspace();
+      });
+
+      const notesGrid = document.getElementById('notes-workspace-grid');
+      notesGrid.addEventListener('input', (e) => {
+        if (e.target.matches('[data-page-note]')) {
+          const id = Number(e.target.dataset.pageNote);
+          const p = state.workspacePages.find(x => x.id === id);
+          if (p) { p.content = e.target.value; persistState(); }
+        } else if (e.target.matches('[data-page-title]')) {
+          const id = Number(e.target.dataset.pageTitle);
+          const p = state.workspacePages.find(x => x.id === id);
+          if (p) { p.title = e.target.value; persistState(); }
+        } else if (e.target.matches('[data-cal-note-input]')) {
+          state.calendarNotes[selectedCalendarISO] = e.target.value;
+          persistState();
+        } else if (e.target.matches('[data-notes-timer-goal]')) {
+          state.timerGoal = e.target.value;
+          document.getElementById('input-timer-goal').value = state.timerGoal;
+          persistState();
+        }
+      });
+
+      notesGrid.addEventListener('change', (e) => {
+        if (e.target.matches('[data-page-type]')) {
+          const id = Number(e.target.dataset.pageType);
+          const p = state.workspacePages.find(x => x.id === id);
+          if (p) {
+            p.type = e.target.value;
+            persistState();
+            renderNotesWorkspace();
+          }
+        } else if (e.target.matches('[data-notes-timer-mins]')) {
+          setTimerDuration(e.target.value);
+        }
+      });
+
+      notesGrid.addEventListener('click', (e) => {
+        const maxBtn = e.target.closest('[data-page-max]');
+        if (maxBtn) {
+          const id = Number(maxBtn.dataset.pageMax);
+          maximizedPageId = (maximizedPageId === id) ? null : id;
+          renderNotesWorkspace();
+          return;
+        }
+        const closeBtn = e.target.closest('[data-page-close]');
+        if (closeBtn) {
+          const id = Number(closeBtn.dataset.pageClose);
+          if (state.workspacePages.length > 1) {
+            state.workspacePages = state.workspacePages.filter(x => x.id !== id);
+            if (maximizedPageId === id) maximizedPageId = null;
+            persistState();
+            renderNotesWorkspace();
+          }
+          return;
+        }
+        const calNav = e.target.closest('[data-cal-nav]');
+        if (calNav) {
+          calendarViewDate.setMonth(calendarViewDate.getMonth() + Number(calNav.dataset.calNav));
+          renderNotesWorkspace();
+          return;
+        }
+        const calDay = e.target.closest('[data-cal-day]');
+        if (calDay) {
+          selectedCalendarISO = calDay.dataset.calDay;
+          renderNotesWorkspace();
+          return;
+        }
+        const calMark = e.target.closest('[data-cal-mark]');
+        if (calMark) {
+          const m = calMark.dataset.calMark;
+          if (state.calendarMarks[selectedCalendarISO] === m) {
+            delete state.calendarMarks[selectedCalendarISO];
+          } else {
+            state.calendarMarks[selectedCalendarISO] = m;
+          }
+          persistState();
+          renderNotesWorkspace();
+          return;
+        }
+        const presetBtn = e.target.closest('[data-notes-timer-preset]');
+        if (presetBtn) {
+          setTimerDuration(presetBtn.dataset.notesTimerPreset);
+          return;
+        }
+        if (e.target.closest('[data-notes-timer-start]')) {
+          document.getElementById('btn-timer-start').click();
+          return;
+        }
+        if (e.target.closest('[data-notes-timer-reset]')) {
+          setTimerDuration(state.timerMinutes || 50);
+          return;
+        }
       });
 
       // Init

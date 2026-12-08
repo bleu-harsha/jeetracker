@@ -7,6 +7,9 @@
   <link rel="icon" type="image/jpeg" href="https://raw.githubusercontent.com/bleu-harsha/jeetracker/main/logs.jpg" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -334,6 +337,10 @@
         <button id="btn-storage-pill" type="button" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center gap-1.5 cursor-pointer" title="Local storage settings">
           <span id="storage-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
           <span id="storage-label">Session only</span>
+        </button>
+        <button id="btn-sync-pill" type="button" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center gap-1.5 cursor-pointer" title="Cross-device Google Sync">
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-zinc-500"></span>
+          <span id="sync-label">Sync: Off</span>
         </button>
 
         <button id="btn-toggle-analytics" type="button" class="header-btn active-filter">
@@ -739,6 +746,47 @@
           </div>
         </div>
 
+        <!-- Optional Cross-Device Sync (Google Sign-In) -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Cross-Device Sync (Optional Google Sign-In)</label>
+            <span id="sync-status-badge" class="text-[11px] text-[var(--text-muted)]">Not signed in</span>
+          </div>
+          <div class="elevated-card p-3 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div id="sync-user-info" class="text-xs font-medium text-[var(--text-primary)]">Sign in with Google to sync across devices</div>
+                <div class="text-[11px] text-[var(--text-muted)]">Optional — works 100% locally without signing in.</div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button id="btn-google-signin" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-white accent-bg cursor-pointer">Sign in with Google</button>
+                <button id="btn-sync-now" type="button" class="hidden header-btn text-xs">Sync Now</button>
+                <button id="btn-google-signout" type="button" class="hidden header-btn text-xs text-rose-400">Sign Out</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-[var(--border-subtle)]">
+              <div>
+                <label class="block text-[11px] text-[var(--text-secondary)] mb-1">This Device Name</label>
+                <input id="input-device-name" type="text" placeholder="e.g. Windows Laptop" class="w-full px-2.5 py-1.5 text-xs rounded-lg bg-[var(--bg-base)] border border-[var(--border-subtle)] text-[var(--text-primary)] outline-none" />
+              </div>
+              <div class="flex items-end">
+                <label class="flex items-center gap-2 text-xs cursor-pointer pb-1.5">
+                  <input id="chk-auto-sync" type="checkbox" class="tracker-check" />
+                  <span>Auto-check sync on changes</span>
+                </label>
+              </div>
+            </div>
+            <details class="pt-1 border-t border-[var(--border-subtle)]">
+              <summary class="text-[11px] text-[var(--text-secondary)] cursor-pointer select-none">Firebase Project Config (one-time setup for Google Sign-In)</summary>
+              <div class="mt-2 space-y-2">
+                <p class="text-[11px] text-[var(--text-muted)]">Create a free Firebase project, enable <strong>Google Auth</strong> &amp; <strong>Firestore</strong>, and paste your <code>firebaseConfig</code> JSON below:</p>
+                <textarea id="input-firebase-config" rows="3" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}' class="w-full px-2.5 py-1.5 text-[11px] font-mono rounded-lg bg-[var(--bg-base)] border border-[var(--border-subtle)] text-[var(--text-primary)] outline-none"></textarea>
+                <button id="btn-save-firebase-config" type="button" class="header-btn text-xs">Save Firebase Config</button>
+              </div>
+            </details>
+          </div>
+        </div>
+
         <!-- Local Storage Control -->
         <div>
           <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-2">Local Browser Storage (No Cloud)</label>
@@ -824,6 +872,37 @@
       </ul>
       <div class="mt-5 flex justify-end">
         <button type="button" class="close-modal px-4 py-1.5 rounded-lg text-xs font-semibold text-white accent-bg cursor-pointer">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Parent Device Sync Conflict Modal -->
+  <div id="sync-conflict-modal" class="modal-backdrop">
+    <div class="surface-card w-full max-w-xl p-5 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
+        <h3 class="text-base font-semibold">Sync Change Detected — Choose Parent Device</h3>
+        <button type="button" class="close-modal text-[var(--text-muted)] hover:text-[var(--text-primary)] text-lg leading-none cursor-pointer">&times;</button>
+      </div>
+      <p class="text-xs text-[var(--text-secondary)] mt-2.5">Changes were detected between this device and your synced cloud data. Pick which device should act as the <strong>parent</strong> (authoritative source):</p>
+      <div class="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="elevated-card p-3.5 flex flex-col justify-between gap-3 border-[var(--accent)]/40">
+          <div>
+            <div class="text-[11px] uppercase tracking-wider font-semibold accent-text">This Device</div>
+            <div id="conflict-local-name" class="text-sm font-bold mt-0.5">--</div>
+            <div id="conflict-local-time" class="text-[11px] text-[var(--text-muted)] mt-0.5">--</div>
+            <div id="conflict-local-summary" class="text-xs text-[var(--text-secondary)] mt-2">--</div>
+          </div>
+          <button id="btn-parent-local" type="button" class="w-full py-2 rounded-lg text-xs font-semibold text-white accent-bg cursor-pointer">Use This Device as Parent</button>
+        </div>
+        <div class="elevated-card p-3.5 flex flex-col justify-between gap-3">
+          <div>
+            <div class="text-[11px] uppercase tracking-wider font-semibold text-amber-400">Cloud / Other Device</div>
+            <div id="conflict-remote-name" class="text-sm font-bold mt-0.5">--</div>
+            <div id="conflict-remote-time" class="text-[11px] text-[var(--text-muted)] mt-0.5">--</div>
+            <div id="conflict-remote-summary" class="text-xs text-[var(--text-secondary)] mt-2">--</div>
+          </div>
+          <button id="btn-parent-remote" type="button" class="w-full py-2 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-black cursor-pointer">Use Other Device as Parent</button>
+        </div>
       </div>
     </div>
   </div>
@@ -983,6 +1062,7 @@
           ],
           calendarNotes: {},
           calendarMarks: {},
+          calendarReminders: [], // { id, date, time, text, done }
           settings: {
             themePreset: 'obsidian',
             accentColor: '#2563eb',
@@ -1089,7 +1169,36 @@
         }
       }
 
-      function persistState() {
+      const SYNC_META_KEY = 'jee_tracker_sync_meta_v1';
+      let syncMeta = (() => {
+        try {
+          const saved = JSON.parse(safeGetLocal(SYNC_META_KEY) || '{}');
+          if (!saved.deviceId) saved.deviceId = 'dev_' + Math.random().toString(36).slice(2, 10);
+          if (!saved.deviceName) {
+            const ua = navigator.userAgent || '';
+            saved.deviceName = /Android|iPhone|iPad/i.test(ua) ? 'Mobile Browser' : 'Desktop Browser';
+          }
+          return { autoSync: true, lastSyncedRemoteAt: 0, lastLocalEditAt: 0, firebaseConfig: null, ...saved };
+        } catch (e) {
+          return { deviceId: 'dev_' + Math.random().toString(36).slice(2, 10), deviceName: 'My Device', autoSync: true, lastSyncedRemoteAt: 0, lastLocalEditAt: 0, firebaseConfig: null };
+        }
+      })();
+      function saveSyncMeta() {
+        safeSetLocal(SYNC_META_KEY, JSON.stringify(syncMeta));
+      }
+
+      let syncDebounceTimer = null;
+      function markLocalChanged() {
+        syncMeta.lastLocalEditAt = Date.now();
+        saveSyncMeta();
+        if (syncMeta.autoSync && typeof scheduleCloudSync === 'function') {
+          clearTimeout(syncDebounceTimer);
+          syncDebounceTimer = setTimeout(() => scheduleCloudSync(), 1800);
+        }
+      }
+
+      function persistState(skipMark) {
+        if (!skipMark) markLocalChanged();
         if (!storageAllowed) return;
         safeSetLocal(STORAGE_KEY, JSON.stringify(state));
       }
@@ -1906,6 +2015,13 @@
         document.getElementById('input-weekly-goal').value = s.weeklyGoal || 25;
         document.getElementById('input-jee-date').value = s.jeeTargetMMDD || '01-21';
         document.getElementById('pie-mode-select').value = state.pieMode || 'overall';
+        const devInput = document.getElementById('input-device-name');
+        if (devInput) devInput.value = syncMeta.deviceName || '';
+        const autoChk = document.getElementById('chk-auto-sync');
+        if (autoChk) autoChk.checked = syncMeta.autoSync !== false;
+        const fbInput = document.getElementById('input-firebase-config');
+        if (fbInput && syncMeta.firebaseConfig) fbInput.value = JSON.stringify(syncMeta.firebaseConfig, null, 2);
+        updateSyncPill();
         updateStorageUI();
       }
 
@@ -2525,7 +2641,7 @@
       async function idbGet(k) { const db = await idb(); return new Promise((res, rej) => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
       async function idbSet(k, v) { const db = await idb(); return new Promise((res, rej) => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = () => res(); t.onerror = () => rej(t.error); }); }
       function toast(m) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = m; document.body.appendChild(d); setTimeout(() => d.remove(), 3200); }
-      function persistNotes() { if (!storageAllowed) return; idbSet('notes', notes).catch(() => toast('Could not save notes - browser storage may be full.')); }
+      function persistNotes(skipMark) { if (!skipMark) markLocalChanged(); if (!storageAllowed) return; idbSet('notes', notes).catch(() => toast('Could not save notes - browser storage may be full.')); }
       function plain(h) { const t = document.createElement('template'); t.innerHTML = h || ''; return t.content.textContent || ''; }
       function sanitizeHtml(html) {
         const t = document.createElement('template'); t.innerHTML = html || '';
@@ -2637,7 +2753,7 @@
       }
       function runCmd(cmd, arg) {
         const ed = $('note-editor'); ed.focus(); restoreRange();
-        if (cmd === 'link') { const u = prompt('Link URL', 'https://'); if (u) document.execCommand('createLink', false, u); }
+        if (cmd === 'link') { const selText = (getSelection().toString() || '').trim(); const u = selText.startsWith('http') ? selText : 'https://'; document.execCommand('createLink', false, u); }
         else if (cmd === 'checklist') { document.execCommand('insertUnorderedList'); const s = getSelection(); let el = s.anchorNode; el = el && (el.nodeType === 1 ? el : el.parentElement); const ul = el && el.closest('ul'); if (ul && ed.contains(ul)) ul.classList.toggle('todo'); }
         else if (cmd === 'table') document.execCommand('insertHTML', false, '<table><tbody>' + '<tr><td><br></td><td><br></td><td><br></td></tr>'.repeat(3) + '</tbody></table><p><br></p>');
         else if (cmd === 'image' || cmd === 'file') { const fi = $('note-file'); fi.accept = cmd === 'image' ? 'image/*' : ''; fi.click(); return; }
@@ -2655,30 +2771,93 @@
       }
 
       function calendarViewHtml() {
+        if (!Array.isArray(state.calendarReminders)) state.calendarReminders = [];
         const y = calendarViewDate.getFullYear(), mo = calendarViewDate.getMonth();
         const first = new Date(y, mo, 1).getDay(), days = new Date(y, mo + 1, 0).getDate(), today = todayISO(0);
         const marks = [{ id: 'done', label: 'Studied', color: '#10b981' }, { id: 'mock', label: 'Mock', color: '#f59e0b' }, { id: 'rev', label: 'Revision', color: '#8b5cf6' }, { id: 'important', label: 'Target', color: '#f43f5e' }];
+        const monthCounts = { done: 0, mock: 0, rev: 0, important: 0 };
         let cells = '<div></div>'.repeat(first);
         for (let d = 1; d <= days; d++) {
           const iso = `${y}-${String(mo + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
           const sel = iso === selectedCalendarISO, mk = marks.find(m => m.id === state.calendarMarks[iso]);
-          const dot = mk ? mk.color : ((state.calendarNotes[iso] || '').trim() ? 'var(--accent-text)' : '');
-          cells += `<button type="button" data-cal-day="${iso}" aria-label="${iso}" class="h-11 rounded-lg text-sm flex flex-col items-center justify-center cursor-pointer ${sel ? 'accent-bg text-white' : (iso === today ? 'border border-[var(--accent)]' : 'hover:bg-white/5 text-[var(--text-secondary)]')}"><span>${d}</span>${dot ? `<span class="w-1.5 h-1.5 rounded-full" style="background:${sel ? '#fff' : dot}"></span>` : ''}</button>`;
+          if (mk && monthCounts[mk.id] !== undefined) monthCounts[mk.id]++;
+          const hasRem = state.calendarReminders.some(r => r.date === iso && !r.done);
+          const dot = mk ? mk.color : ((state.calendarNotes[iso] || '').trim() ? 'var(--accent-text)' : (hasRem ? '#38bdf8' : ''));
+          cells += `<button type="button" data-cal-day="${iso}" aria-label="${iso}" class="h-11 rounded-lg text-sm flex flex-col items-center justify-center cursor-pointer ${sel ? 'accent-bg text-white' : (iso === today ? 'border border-[var(--accent)]' : 'hover:bg-white/5 text-[var(--text-secondary)]')}"><span>${d}</span><span class="flex gap-0.5 mt-0.5">${dot ? `<span class="w-1.5 h-1.5 rounded-full" style="background:${sel ? '#fff' : dot}"></span>` : ''}${hasRem && dot !== '#38bdf8' ? `<span class="w-1.5 h-1.5 rounded-full" style="background:${sel ? '#fff' : '#38bdf8'}"></span>` : ''}</span></button>`;
         }
         const cur = state.calendarMarks[selectedCalendarISO] || '';
+        const dayReminders = state.calendarReminders.filter(r => r.date === selectedCalendarISO);
+        const upcoming = [...state.calendarReminders]
+          .filter(r => !r.done && r.date >= today)
+          .sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')))
+          .slice(0, 5);
+
         return `<div class="n-pad"><div class="cal-layout">
-          <div><div class="flex items-center justify-between mb-3"><button type="button" data-cal-nav="-1" class="header-btn" aria-label="Previous month">&lsaquo;</button><h3 class="font-semibold">${calendarViewDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</h3><button type="button" data-cal-nav="1" class="header-btn" aria-label="Next month">&rsaquo;</button></div>
-          <div class="grid grid-cols-7 gap-1 text-center text-xs text-[var(--text-muted)] mb-1"><div>S</div><div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div></div>
-          <div class="grid grid-cols-7 gap-1">${cells}</div></div>
-          <div class="flex flex-col gap-3"><div class="flex flex-wrap items-center justify-between gap-2"><h3 class="font-semibold accent-text">${selectedCalendarISO}</h3><div class="flex flex-wrap gap-1.5">${marks.map(m => `<button type="button" data-cal-mark="${m.id}" aria-pressed="${cur === m.id}" class="text-xs px-3 py-1 rounded-full border cursor-pointer ${cur === m.id ? 'text-white border-transparent' : 'border-[var(--border-subtle)] text-[var(--text-secondary)]'}" style="${cur === m.id ? `background:${m.color}` : ''}">${m.label}</button>`).join('')}</div></div>
-          <textarea id="cal-note" aria-label="Note for ${selectedCalendarISO}" placeholder="What did you study, what went wrong, what's next?" class="w-full min-h-[320px] flex-1 resize-y rounded-xl bg-[var(--bg-base)]/60 border border-[var(--border-subtle)] p-3 text-sm text-[var(--text-primary)]">${escapeHtml(state.calendarNotes[selectedCalendarISO] || '')}</textarea></div>
+          <div class="flex flex-col gap-3">
+            <div class="elevated-card p-3">
+              <div class="flex items-center justify-between mb-3"><button type="button" data-cal-nav="-1" class="header-btn" aria-label="Previous month">&lsaquo;</button><h3 class="font-semibold text-sm">${calendarViewDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</h3><button type="button" data-cal-nav="1" class="header-btn" aria-label="Next month">&rsaquo;</button></div>
+              <div class="grid grid-cols-7 gap-1 text-center text-xs text-[var(--text-muted)] mb-1"><div>S</div><div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div></div>
+              <div class="grid grid-cols-7 gap-1">${cells}</div>
+            </div>
+
+            <!-- Month Summary below Calendar -->
+            <div class="elevated-card p-3 space-y-2">
+              <div class="text-[11px] uppercase tracking-wider font-semibold text-[var(--text-muted)]">This Month's Summary</div>
+              <div class="grid grid-cols-4 gap-1.5 text-center">
+                ${marks.map(m => `<div class="rounded-lg p-1.5 bg-[var(--bg-base)] border border-[var(--border-subtle)]"><div class="text-sm font-bold" style="color:${m.color}">${monthCounts[m.id]}</div><div class="text-[10px] text-[var(--text-muted)]">${m.label}</div></div>`).join('')}
+              </div>
+            </div>
+
+            <!-- Reminders below Calendar -->
+            <div class="elevated-card p-3 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] uppercase tracking-wider font-semibold text-[var(--text-muted)]">Reminders · ${selectedCalendarISO}</span>
+                <span class="text-[11px] text-[var(--text-muted)]">${dayReminders.filter(r => !r.done).length} pending</span>
+              </div>
+              <div class="flex gap-1.5">
+                <input id="cal-rem-time" type="time" class="px-2 py-1.5 text-xs rounded-lg bg-[var(--bg-base)] border border-[var(--border-subtle)] text-[var(--text-primary)] outline-none" />
+                <input id="cal-rem-text" type="text" placeholder="Add reminder for this day..." class="flex-1 min-w-0 px-2.5 py-1.5 text-xs rounded-lg bg-[var(--bg-base)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-none focus:border-[var(--accent)]" />
+                <button id="btn-add-cal-rem" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-white accent-bg cursor-pointer shrink-0">Set</button>
+              </div>
+              <div class="space-y-1.5 max-h-36 overflow-y-auto">
+                ${dayReminders.length ? dayReminders.map(r => `
+                  <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[var(--bg-base)] border border-[var(--border-subtle)] text-xs">
+                    <label class="flex items-center gap-2 min-w-0 cursor-pointer flex-1">
+                      <input type="checkbox" data-cal-rem-toggle="${r.id}" class="tracker-check" ${r.done ? 'checked' : ''} />
+                      <span class="truncate ${r.done ? 'line-through text-[var(--text-muted)]' : 'text-[var(--text-primary)]'}">${r.time ? `<span class="accent-text font-medium mr-1">${escapeHtml(r.time)}</span>` : ''}${escapeHtml(r.text)}</span>
+                    </label>
+                    <button type="button" data-cal-rem-del="${r.id}" class="text-rose-400 hover:text-rose-300 font-bold cursor-pointer">&times;</button>
+                  </div>
+                `).join('') : '<div class="text-xs text-[var(--text-muted)]">No reminders for this date.</div>'}
+              </div>
+              ${upcoming.length ? `
+                <div class="pt-2 border-t border-[var(--border-subtle)] space-y-1">
+                  <div class="text-[10px] uppercase tracking-wider font-semibold text-[var(--text-muted)]">Upcoming</div>
+                  ${upcoming.map(r => `
+                    <button type="button" data-cal-day="${r.date}" class="w-full flex items-center justify-between text-left text-[11px] px-2 py-1 rounded hover:bg-white/5 text-[var(--text-secondary)] cursor-pointer">
+                      <span class="truncate">${escapeHtml(r.text)}</span>
+                      <span class="text-[10px] text-[var(--text-muted)] shrink-0 ml-2">${r.date}${r.time ? ' ' + r.time : ''}</span>
+                    </button>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-semibold accent-text">${selectedCalendarISO}</h3>
+              <div class="flex flex-wrap gap-1.5">${marks.map(m => `<button type="button" data-cal-mark="${m.id}" aria-pressed="${cur === m.id}" class="text-xs px-3 py-1 rounded-full border cursor-pointer ${cur === m.id ? 'text-white border-transparent' : 'border-[var(--border-subtle)] text-[var(--text-secondary)]'}" style="${cur === m.id ? `background:${m.color}` : ''}">${m.label}</button>`).join('')}</div>
+            </div>
+            <textarea id="cal-note" aria-label="Note for ${selectedCalendarISO}" placeholder="What did you study, what went wrong, what's next?" class="w-full min-h-[380px] flex-1 resize-y rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] p-3.5 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-none focus:border-[var(--accent)]">${escapeHtml(state.calendarNotes[selectedCalendarISO] || '')}</textarea>
+          </div>
         </div></div>`;
       }
       function timerViewHtml() {
         return `<div class="n-pad"><div class="timer-view">
-          <input data-notes-timer-goal type="text" value="${escapeHtml(state.timerGoal || '')}" aria-label="Session goal" placeholder="Goal for this session (e.g., 25 Electrostatics PYQs)" class="w-full px-4 py-3 text-base rounded-xl bg-[var(--bg-base)]/60 border border-[var(--border-subtle)] text-[var(--text-primary)]" />
+          <input data-notes-timer-goal type="text" value="${escapeHtml(state.timerGoal || '')}" aria-label="Session goal" placeholder="Goal for this session (e.g., 25 Electrostatics PYQs)" class="w-full px-4 py-3 text-base rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-primary)]" />
           <div data-notes-timer-display class="timer-big accent-text" role="timer">${formatTimer(timerSecondsLeft)}</div>
-          <div class="flex flex-wrap items-center justify-center gap-2"><button type="button" data-notes-timer-preset="25" class="header-btn">25m</button><button type="button" data-notes-timer-preset="50" class="header-btn">50m</button><button type="button" data-notes-timer-preset="90" class="header-btn">90m</button><input data-notes-timer-mins type="number" min="1" max="360" value="${state.timerMinutes || 50}" aria-label="Custom minutes" class="w-16 px-2 py-1.5 text-sm text-center rounded-lg bg-[var(--bg-base)]/60 border border-[var(--border-subtle)] text-[var(--text-primary)]" /></div>
+          <div class="flex flex-wrap items-center justify-center gap-2"><button type="button" data-notes-timer-preset="25" class="header-btn">25m</button><button type="button" data-notes-timer-preset="50" class="header-btn">50m</button><button type="button" data-notes-timer-preset="90" class="header-btn">90m</button><input data-notes-timer-mins type="number" min="1" max="360" value="${state.timerMinutes || 50}" aria-label="Custom minutes" class="w-16 px-2 py-1.5 text-sm text-center rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-primary)]" /></div>
           <div class="flex gap-3"><button type="button" data-notes-timer-start class="px-8 py-2.5 rounded-xl font-semibold text-white accent-bg cursor-pointer">${timerRunning ? 'Pause' : 'Start'}</button><button type="button" data-notes-timer-reset class="header-btn">Reset</button></div>
           <label class="flex items-center gap-2 text-sm text-[var(--text-secondary)] cursor-pointer"><input id="chk-timer-in-notes-only" type="checkbox" class="tracker-check" ${state.settings.showTimer === false ? 'checked' : ''} /> Hide the timer bar on the dashboard</label>
         </div></div>`;
@@ -2707,6 +2886,11 @@
       nmain.addEventListener('change', (e) => {
         if (e.target.matches('[data-notes-timer-mins]')) setTimerDuration(e.target.value);
         else if (e.target.id === 'chk-timer-in-notes-only') { state.settings.showTimer = !e.target.checked; applyTheme(); syncSettingsInputs(); persistState(); }
+        else if (e.target.matches('[data-cal-rem-toggle]')) {
+          const id = Number(e.target.dataset.calRemToggle);
+          const rem = (state.calendarReminders || []).find(r => r.id === id);
+          if (rem) { rem.done = e.target.checked; persistState(); renderNotesMain(); }
+        }
       });
       nmain.addEventListener('paste', (e) => { const f = [...(e.clipboardData?.files || [])]; if (f.length) { e.preventDefault(); attachFiles(f); } });
       nmain.addEventListener('dragover', (e) => { if (e.target.closest('#note-editor')) e.preventDefault(); });
@@ -2734,11 +2918,273 @@
         const day = t.closest('[data-cal-day]'); if (day) { selectedCalendarISO = day.dataset.calDay; return renderNotesMain(); }
         const mk = t.closest('[data-cal-mark]');
         if (mk) { if (state.calendarMarks[selectedCalendarISO] === mk.dataset.calMark) delete state.calendarMarks[selectedCalendarISO]; else state.calendarMarks[selectedCalendarISO] = mk.dataset.calMark; persistState(); return renderNotesMain(); }
+        if (t.closest('#btn-add-cal-rem')) {
+          const txtEl = $('cal-rem-text');
+          const timeEl = $('cal-rem-time');
+          const txt = (txtEl?.value || '').trim();
+          if (!txt) return;
+          if (!Array.isArray(state.calendarReminders)) state.calendarReminders = [];
+          state.calendarReminders.push({ id: Date.now(), date: selectedCalendarISO, time: timeEl?.value || '', text: txt, done: false });
+          persistState();
+          return renderNotesMain();
+        }
+        const remDel = t.closest('[data-cal-rem-del]');
+        if (remDel) {
+          const id = Number(remDel.dataset.calRemDel);
+          state.calendarReminders = (state.calendarReminders || []).filter(r => r.id !== id);
+          persistState();
+          return renderNotesMain();
+        }
         const pre = t.closest('[data-notes-timer-preset]'); if (pre) return setTimerDuration(pre.dataset.notesTimerPreset);
         if (t.closest('[data-notes-timer-start]')) return $('btn-timer-start').click();
         if (t.closest('[data-notes-timer-reset]')) return setTimerDuration(state.timerMinutes || 50);
       });
       setTimeout(loadNotes, 0);
+
+      // ===== Optional Google Sign-In Cross-Device Sync =====
+      let fbApp = null, fbAuth = null, fbDb = null, fbUser = null;
+      let pendingRemoteDoc = null;
+      let syncInFlight = false;
+
+      function updateSyncPill() {
+        const dot = document.getElementById('sync-dot');
+        const label = document.getElementById('sync-label');
+        const badge = document.getElementById('sync-status-badge');
+        const userInfo = document.getElementById('sync-user-info');
+        const btnIn = document.getElementById('btn-google-signin');
+        const btnOut = document.getElementById('btn-google-signout');
+        const btnNow = document.getElementById('btn-sync-now');
+
+        if (fbUser) {
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+          label.textContent = 'Synced';
+          if (badge) badge.textContent = fbUser.email || 'Signed in';
+          if (userInfo) userInfo.textContent = `Signed in as ${fbUser.displayName || fbUser.email}`;
+          if (btnIn) btnIn.classList.add('hidden');
+          if (btnOut) btnOut.classList.remove('hidden');
+          if (btnNow) btnNow.classList.remove('hidden');
+        } else {
+          dot.className = 'w-2 h-2 rounded-full bg-zinc-500';
+          label.textContent = 'Sync: Off';
+          if (badge) badge.textContent = syncMeta.firebaseConfig ? 'Ready (not signed in)' : 'Config needed';
+          if (userInfo) userInfo.textContent = 'Sign in with Google to sync across devices';
+          if (btnIn) btnIn.classList.remove('hidden');
+          if (btnOut) btnOut.classList.add('hidden');
+          if (btnNow) btnNow.classList.add('hidden');
+        }
+      }
+
+      function initFirebaseIfConfigured() {
+        if (!syncMeta.firebaseConfig || typeof firebase === 'undefined') {
+          updateSyncPill();
+          return false;
+        }
+        try {
+          if (!fbApp) {
+            fbApp = firebase.apps && firebase.apps.length ? firebase.app() : firebase.initializeApp(syncMeta.firebaseConfig);
+            fbAuth = firebase.auth();
+            fbDb = firebase.firestore();
+            fbAuth.onAuthStateChanged((user) => {
+              fbUser = user || null;
+              updateSyncPill();
+              if (fbUser) {
+                checkCloudSync(true);
+              }
+            });
+          }
+          return true;
+        } catch (err) {
+          toast('Invalid Firebase config: ' + (err.message || 'Check JSON'));
+          return false;
+        }
+      }
+
+      function buildLocalSummary() {
+        const stats = computeStats();
+        return `${stats.overallPct}% prepared · ${stats.doneTasks}/${stats.totalTasks} items · ${notes.length} notes`;
+      }
+
+      function buildRemoteSummary(remote) {
+        try {
+          const rProg = remote.state?.progress || {};
+          const checked = Object.values(rProg).reduce((acc, p) => {
+            let c = (p.theory ? 1 : 0) + (p.pyq ? 1 : 0) + (p.advPyq ? 1 : 0) + (p.revision ? 1 : 0);
+            if (p.books) c += Object.values(p.books).filter(Boolean).length;
+            return acc + c;
+          }, 0);
+          const nLen = Array.isArray(remote.notes) ? remote.notes.length : 0;
+          return `${checked} checked items · ${nLen} notes`;
+        } catch (e) {
+          return 'Remote snapshot available';
+        }
+      }
+
+      function showParentConflictModal(remote) {
+        pendingRemoteDoc = remote;
+        document.getElementById('conflict-local-name').textContent = syncMeta.deviceName || 'This Device';
+        document.getElementById('conflict-local-time').textContent = syncMeta.lastLocalEditAt
+          ? 'Edited ' + new Date(syncMeta.lastLocalEditAt).toLocaleString()
+          : 'No local edits yet';
+        document.getElementById('conflict-local-summary').textContent = buildLocalSummary();
+
+        document.getElementById('conflict-remote-name').textContent = remote.deviceName || 'Other Device';
+        document.getElementById('conflict-remote-time').textContent = remote.updatedAt
+          ? 'Edited ' + new Date(remote.updatedAt).toLocaleString()
+          : 'Unknown time';
+        document.getElementById('conflict-remote-summary').textContent = buildRemoteSummary(remote);
+        openModal('sync-conflict-modal');
+      }
+
+      async function pushToCloud() {
+        if (!fbUser || !fbDb) return;
+        const payload = {
+          deviceId: syncMeta.deviceId,
+          deviceName: syncMeta.deviceName,
+          updatedAt: Date.now(),
+          state: { ...state },
+          notes: notes
+        };
+        const jsonSize = new Blob([JSON.stringify(payload)]).size;
+        if (jsonSize > 950000) {
+          toast('Sync skipped: data exceeds 950 KB Firestore limit (try removing large images from Notes/Background).');
+          return;
+        }
+        await fbDb.collection('jee_tracker_users').doc(fbUser.uid).set(payload);
+        syncMeta.lastSyncedRemoteAt = payload.updatedAt;
+        syncMeta.lastLocalEditAt = payload.updatedAt;
+        saveSyncMeta();
+        toast(`Synced from "${syncMeta.deviceName}" to cloud`);
+      }
+
+      function applyRemoteAsParent(remote) {
+        if (!remote) return;
+        if (remote.state) {
+          state = { ...defaultState(), ...remote.state, settings: { ...defaultState().settings, ...(remote.state.settings || {}) } };
+        }
+        if (Array.isArray(remote.notes)) {
+          notes = remote.notes;
+          if (!notes.length) notes.push(newNote('Quick Notes'));
+          notesView = { kind: 'note', id: notes[0].id };
+          persistNotes(true);
+          renderNotesList();
+        }
+        storageAllowed = true;
+        safeSetLocal(CONSENT_KEY, 'yes');
+        persistState(true);
+        syncMeta.lastSyncedRemoteAt = remote.updatedAt || Date.now();
+        syncMeta.lastLocalEditAt = syncMeta.lastSyncedRemoteAt;
+        saveSyncMeta();
+        applyTheme();
+        updateStorageUI();
+        updateCountdowns();
+        renderRemarks();
+        renderSubjects();
+        syncSettingsInputs();
+        toast(`Synced from "${remote.deviceName || 'Other Device'}"`);
+      }
+
+      async function checkCloudSync(askOnChange) {
+        if (!fbUser || !fbDb || syncInFlight) return;
+        syncInFlight = true;
+        try {
+          const snap = await fbDb.collection('jee_tracker_users').doc(fbUser.uid).get();
+          if (!snap.exists) {
+            await pushToCloud();
+            return;
+          }
+          const remote = snap.data();
+          const remoteChanged = remote.updatedAt && remote.updatedAt !== syncMeta.lastSyncedRemoteAt && remote.deviceId !== syncMeta.deviceId;
+          const localChanged = syncMeta.lastLocalEditAt > syncMeta.lastSyncedRemoteAt;
+
+          if (remoteChanged && (askOnChange || localChanged)) {
+            showParentConflictModal(remote);
+          } else if (localChanged) {
+            await pushToCloud();
+          } else if (remoteChanged) {
+            showParentConflictModal(remote);
+          } else {
+            toast('Already up to date');
+          }
+        } catch (err) {
+          toast('Sync error: ' + (err.message || 'Check Firestore rules'));
+        } finally {
+          syncInFlight = false;
+        }
+      }
+
+      function scheduleCloudSync() {
+        if (fbUser && fbDb) checkCloudSync(false);
+      }
+
+      document.getElementById('btn-sync-pill').addEventListener('click', () => {
+        if (fbUser) {
+          checkCloudSync(true);
+        } else {
+          syncSettingsInputs();
+          openModal('settings-modal');
+        }
+      });
+
+      document.getElementById('btn-google-signin').addEventListener('click', async () => {
+        if (!initFirebaseIfConfigured()) {
+          toast('Paste and save your Firebase Config in Settings first.');
+          return;
+        }
+        try {
+          const provider = new firebase.auth.GoogleAuthProvider();
+          await fbAuth.signInWithPopup(provider);
+        } catch (err) {
+          toast('Google Sign-In failed: ' + (err.message || 'Popup blocked or invalid config'));
+        }
+      });
+
+      document.getElementById('btn-google-signout').addEventListener('click', async () => {
+        if (fbAuth) await fbAuth.signOut();
+        fbUser = null;
+        updateSyncPill();
+      });
+
+      document.getElementById('btn-sync-now').addEventListener('click', () => checkCloudSync(true));
+
+      document.getElementById('btn-save-firebase-config').addEventListener('click', () => {
+        const raw = document.getElementById('input-firebase-config').value.trim();
+        try {
+          const parsed = JSON.parse(raw);
+          if (!parsed.apiKey || !parsed.projectId) throw new Error('Missing apiKey or projectId');
+          syncMeta.firebaseConfig = parsed;
+          saveSyncMeta();
+          initFirebaseIfConfigured();
+      const todayRems = (state.calendarReminders || []).filter(r => r.date === todayISO(0) && !r.done);
+      if (todayRems.length) {
+        setTimeout(() => toast(`Today's reminder: ${todayRems[0].text}${todayRems.length > 1 ? ` (+${todayRems.length - 1} more)` : ''}`), 600);
+      }
+          toast('Firebase config saved! You can now Sign in with Google.');
+        } catch (err) {
+          toast('Invalid JSON config: ' + err.message);
+        }
+      });
+
+      document.getElementById('input-device-name').addEventListener('input', (e) => {
+        syncMeta.deviceName = e.target.value.trim() || 'My Device';
+        saveSyncMeta();
+      });
+
+      document.getElementById('chk-auto-sync').addEventListener('change', (e) => {
+        syncMeta.autoSync = e.target.checked;
+        saveSyncMeta();
+      });
+
+      document.getElementById('btn-parent-local').addEventListener('click', async () => {
+        closeAllModals();
+        await pushToCloud();
+      });
+
+      document.getElementById('btn-parent-remote').addEventListener('click', () => {
+        const r = pendingRemoteDoc;
+        pendingRemoteDoc = null;
+        closeAllModals();
+        applyRemoteAsParent(r);
+      });
 
       // Init
       loadInitialState();
@@ -2755,6 +3201,7 @@
         document.getElementById('btn-not-done').classList.add('active-filter');
       }
       renderSubjects();
+      initFirebaseIfConfigured();
     })();
   </script>
 </body>

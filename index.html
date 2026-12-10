@@ -148,6 +148,19 @@
       transform: rotate(45deg) translate(-0.5px, -1px);
     }
 
+    .tracker-check.partial {
+      background-color: var(--accent-soft);
+      border-color: var(--accent-text);
+    }
+
+    .tracker-check.partial::after {
+      content: '';
+      width: 10px;
+      height: 2px;
+      border-radius: 2px;
+      background-color: var(--accent-text);
+    }
+
     /* Book pill matching screenshot */
     .book-pill {
       font-size: 11px;
@@ -845,19 +858,30 @@
 
   <!-- How to Use Modal -->
   <div id="howto-modal" class="modal-backdrop">
-    <div class="surface-card w-full max-w-md p-5 shadow-2xl">
+    <div class="surface-card w-full max-w-lg p-5 shadow-2xl max-h-[88vh] overflow-y-auto">
       <div class="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
-        <h3 class="text-base font-semibold">How to Use</h3>
+        <h3 class="text-base font-semibold">How to Use JEE Tracker</h3>
         <button type="button" class="close-modal text-[var(--text-muted)] hover:text-[var(--text-primary)] text-lg leading-none cursor-pointer">&times;</button>
       </div>
-      <ul class="mt-3 space-y-2 text-xs sm:text-sm text-[var(--text-secondary)] list-disc pl-5">
-        <li>Check off <strong class="text-[var(--text-primary)]">Theory</strong>, <strong class="text-[var(--text-primary)]">PYQ</strong>, <strong class="text-[var(--text-primary)]">Revision</strong>, and book pills for each chapter.</li>
-        <li>Click <strong class="text-[var(--text-primary)]">+</strong> next to <em>Other Books</em> or the <strong class="text-[var(--text-primary)]">PYQ years</strong> pill on any subject to customize PYQ years and add/remove books.</li>
-        <li>Click the pencil icon next to any section (e.g. <em>Mechanics</em>) to add or remove chapters.</li>
-        <li>Open <strong class="text-[var(--text-primary)]">Settings</strong> (gear icon) to enable <strong class="text-[var(--text-primary)]">JEE Adv</strong> chapters &amp; Adv PYQ years, pick custom colors, or set a background image.</li>
-        <li>Use <strong class="text-[var(--text-primary)]">Not done</strong> to focus only on incomplete chapters, and watch your Pie Chart &amp; 7-Day Weekly Progress update live.</li>
-      </ul>
-      <div class="mt-5 flex justify-end">
+      <div class="mt-3.5 space-y-3 text-xs sm:text-sm text-[var(--text-secondary)]">
+        <div class="elevated-card p-3">
+          <div class="font-semibold text-[var(--text-primary)] mb-1">1. Checkboxes &amp; Partial Progress</div>
+          <p>Click any <strong class="text-[var(--text-primary)]">Theory</strong>, <strong class="text-[var(--text-primary)]">PYQ</strong>, or <strong class="text-[var(--text-primary)]">Rev</strong> box to mark it complete (<strong class="accent-text">100%</strong>). Hold <kbd class="px-1.5 py-0.5 rounded bg-[var(--bg-base)] border border-[var(--border-subtle)] text-[var(--text-primary)] font-mono text-[11px]">E</kbd> + <strong class="text-[var(--text-primary)]">Click</strong> to mark a box as <strong class="accent-text">Partial (50%)</strong> for chapters in progress.</p>
+        </div>
+        <div class="elevated-card p-3">
+          <div class="font-semibold text-[var(--text-primary)] mb-1">2. Books, Chapters &amp; PYQ Years</div>
+          <p>Use <strong class="text-[var(--text-primary)]">+ Add Books</strong> or the <strong class="text-[var(--text-primary)]">PYQ years</strong> pill on any subject for subject-wide books. Click the <strong class="text-[var(--text-primary)]">&#9998;</strong> icon next to a section (like <em>Physical</em> or <em>Mechanics</em>) to add genre-specific books or custom chapters.</p>
+        </div>
+        <div class="elevated-card p-3">
+          <div class="font-semibold text-[var(--text-primary)] mb-1">3. Notes, Calendar &amp; Backdating</div>
+          <p>Open <strong class="text-[var(--text-primary)]">Notes</strong> for rich notes (with images, checklists, and files), a built-in <strong class="text-[var(--text-primary)]">Study Timer</strong>, and the <strong class="text-[var(--text-primary)]">Calendar</strong>—where you can write daily logs, view your Month Summary &amp; Category graphs, and use <strong class="text-[var(--text-primary)]">Edit Checkboxes</strong> to log work for previous days.</p>
+        </div>
+        <div class="elevated-card p-3">
+          <div class="font-semibold text-[var(--text-primary)] mb-1">4. Progress Modes, Themes &amp; Sync</div>
+          <p>Open <strong class="text-[var(--text-primary)]">Settings</strong> (gear icon) to switch between <strong class="text-[var(--text-primary)]">JEE Weighted</strong>, <strong class="text-[var(--text-primary)]">Task Readiness</strong>, and <strong class="text-[var(--text-primary)]">Raw Count</strong>, toggle <strong class="text-[var(--text-primary)]">JEE Adv</strong> tracking, customize <strong class="text-[var(--text-primary)]">Glassmorphism</strong> &amp; backgrounds, export JSON backups, or enable optional <strong class="text-[var(--text-primary)]">Google Sync</strong>.</p>
+        </div>
+      </div>
+      <div class="mt-4 flex justify-end">
         <button type="button" class="close-modal px-4 py-1.5 rounded-lg text-xs font-semibold text-white accent-bg cursor-pointer">Got it</button>
       </div>
     </div>
@@ -897,11 +921,11 @@
   <!-- Reset Confirmation Modal -->
   <div id="reset-modal" class="modal-backdrop">
     <div class="surface-card w-full max-w-sm p-5 shadow-2xl">
-      <h3 class="text-base font-semibold">Reset all progress?</h3>
-      <p class="text-xs text-[var(--text-secondary)] mt-1.5">This clears all checked chapters, book pills, and weekly history. Your custom theme and chapter list will stay.</p>
+      <h3 class="text-base font-semibold text-rose-400">Are you sure you want to reset?</h3>
+      <p class="text-xs text-[var(--text-secondary)] mt-1.5">This will permanently clear all checked chapters, partial marks, book pills, and weekly/monthly activity history. Your custom theme and chapter list will stay.</p>
       <div class="mt-5 flex justify-end gap-2">
         <button type="button" class="close-modal header-btn">Cancel</button>
-        <button id="btn-confirm-reset" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white cursor-pointer">Yes, Reset</button>
+        <button id="btn-confirm-reset" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white cursor-pointer">Yes, I'm sure — Reset</button>
       </div>
     </div>
   </div>
@@ -1406,11 +1430,26 @@
         return Array.from(new Set([...subBooks, ...secBooks]));
       }
 
+      let isEKeyDown = false;
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'e' || e.key === 'E') isEKeyDown = true;
+      });
+      window.addEventListener('keyup', (e) => {
+        if (e.key === 'e' || e.key === 'E') isEKeyDown = false;
+      });
+      window.addEventListener('blur', () => { isEKeyDown = false; });
+
+      function fieldVal(v) {
+        if (v === true) return 1;
+        if (v === 'partial') return 0.5;
+        return 0;
+      }
+
       function computeChapterReadiness(p, secBooks, advEnabled) {
         const pyqScore = advEnabled
-          ? ((p.pyq ? 0.5 : 0) + (p.advPyq ? 0.5 : 0))
-          : (p.pyq ? 1 : 0);
-        let earned = (p.theory ? 0.25 : 0) + (pyqScore * 0.35) + (p.revision ? 0.25 : 0);
+          ? ((fieldVal(p.pyq) * 0.5) + (fieldVal(p.advPyq) * 0.5))
+          : fieldVal(p.pyq);
+        let earned = (fieldVal(p.theory) * 0.25) + (pyqScore * 0.35) + (fieldVal(p.revision) * 0.25);
         let maxScore = 0.85;
         if (secBooks.length > 0) {
           const booksDone = secBooks.filter(b => p.books && p.books[b]).length;
@@ -1461,11 +1500,12 @@
                 chapTotalCount++;
                 const catKey = k === 'advPyq' ? 'pyq' : k;
                 categoryStats[catKey].total++;
-                if (p[k]) {
-                  subDone++;
-                  doneTasks++;
-                  chapDoneCount++;
-                  categoryStats[catKey].done++;
+                const fv = fieldVal(p[k]);
+                if (fv > 0) {
+                  subDone += fv;
+                  doneTasks += fv;
+                  chapDoneCount += fv;
+                  categoryStats[catKey].done += fv;
                 }
               });
 
@@ -1530,8 +1570,8 @@
       function isChapterComplete(subKey, sec, chapName) {
         const sub = state.syllabus[subKey];
         const p = getChapterProgress(getChapterKey(subKey, sec.name, chapName));
-        if (!p.theory || !p.pyq || !p.revision) return false;
-        if (state.settings.enableAdvPyq && !p.advPyq) return false;
+        if (p.theory !== true || p.pyq !== true || p.revision !== true) return false;
+        if (state.settings.enableAdvPyq && p.advPyq !== true) return false;
         for (const b of getSectionBooks(sub, sec)) {
           if (!p.books || !p.books[b]) return false;
         }
@@ -1641,10 +1681,10 @@
                     
                     <span class="truncate ${isChapterComplete(subKey, sec, chap) ? 'chap-done' : 'text-[var(--text-primary)]'}">${escapeHtml(chap)}</span>
                   </div>
-                  <div class="flex justify-center"><input type="checkbox" data-action="toggle-core" data-key="${encodeURIComponent(key)}" data-field="theory" aria-label="${escapeHtml(chap)} - theory" class="tracker-check" ${p.theory ? 'checked' : ''} /></div>
-                  <div class="flex justify-center"><input type="checkbox" data-action="toggle-core" data-key="${encodeURIComponent(key)}" data-field="pyq" aria-label="${escapeHtml(chap)} - pyq" class="tracker-check" ${p.pyq ? 'checked' : ''} /></div>
-                  ${state.settings.enableAdvPyq ? `<div class="flex justify-center"><input type="checkbox" data-action="toggle-core" data-key="${encodeURIComponent(key)}" data-field="advPyq" aria-label="${escapeHtml(chap)} - advPyq" class="tracker-check" ${p.advPyq ? 'checked' : ''} /></div>` : ''}
-                  <div class="flex justify-center"><input type="checkbox" data-action="toggle-core" data-key="${encodeURIComponent(key)}" data-field="revision" aria-label="${escapeHtml(chap)} - revision" class="tracker-check" ${p.revision ? 'checked' : ''} /></div>
+                  <div class="flex justify-center"><input type="checkbox" data-action="toggle-core" data-key="${encodeURIComponent(key)}" data-field="theory" aria-label="${escapeHtml(chap)} - theory" class="tracker-check ${p.theory === 'partial' ? 'partial' : ''}" ${p.theory === true ? 'checked' : ''} /></div>
+                  <div class="flex justify-center"><input type="checkbox" data-action="toggle-core" data-key="${encodeURIComponent(key)}" data-field="pyq" aria-label="${escapeHtml(chap)} - pyq" class="tracker-check ${p.pyq === 'partial' ? 'partial' : ''}" ${p.pyq === true ? 'checked' : ''} /></div>
+                  ${state.settings.enableAdvPyq ? `<div class="flex justify-center"><input type="checkbox" data-action="toggle-core" data-key="${encodeURIComponent(key)}" data-field="advPyq" aria-label="${escapeHtml(chap)} - advPyq" class="tracker-check ${p.advPyq === 'partial' ? 'partial' : ''}" ${p.advPyq === true ? 'checked' : ''} /></div>` : ''}
+                  <div class="flex justify-center"><input type="checkbox" data-action="toggle-core" data-key="${encodeURIComponent(key)}" data-field="revision" aria-label="${escapeHtml(chap)} - revision" class="tracker-check ${p.revision === 'partial' ? 'partial' : ''}" ${p.revision === true ? 'checked' : ''} /></div>
                   <div class="flex flex-wrap justify-end gap-1">${booksHtml}</div>
                 </div>
               `;
@@ -2016,14 +2056,25 @@
         }
       });
 
+      function applyCoreToggle(p, field, wantPartial) {
+        const prevVal = fieldVal(p[field]);
+        if (wantPartial) {
+          p[field] = (p[field] === 'partial') ? false : 'partial';
+        } else {
+          p[field] = (p[field] === true) ? false : true;
+        }
+        const nextVal = fieldVal(p[field]);
+        return nextVal - prevVal;
+      }
+
       document.getElementById('subjects-grid').addEventListener('change', (e) => {
         const target = e.target.closest('[data-action="toggle-core"]');
         if (!target) return;
         const key = decodeURIComponent(target.dataset.key);
         const field = target.dataset.field;
         const p = getChapterProgress(key);
-        p[field] = target.checked;
-        recordActivity(target.checked ? 1 : -1);
+        const delta = applyCoreToggle(p, field, isEKeyDown);
+        if (delta !== 0) recordActivity(delta);
         persistState();
         renderSubjects();
       });
@@ -2877,10 +2928,10 @@
                     <span class="truncate text-[var(--text-primary)]">${escapeHtml(chap)}</span>
                   </div>
                   <div class="flex items-center gap-2 shrink-0">
-                    <label class="inline-flex items-center gap-1 cursor-pointer" title="Theory"><span class="text-[10px] text-[var(--text-muted)]">T</span><input type="checkbox" data-cal-chap-check data-key="${encodeURIComponent(key)}" data-field="theory" class="tracker-check" style="width:16px;height:16px" ${p.theory ? 'checked' : ''} /></label>
-                    <label class="inline-flex items-center gap-1 cursor-pointer" title="PYQ"><span class="text-[10px] text-[var(--text-muted)]">P</span><input type="checkbox" data-cal-chap-check data-key="${encodeURIComponent(key)}" data-field="pyq" class="tracker-check" style="width:16px;height:16px" ${p.pyq ? 'checked' : ''} /></label>
-                    ${state.settings.enableAdvPyq ? `<label class="inline-flex items-center gap-1 cursor-pointer" title="Adv PYQ"><span class="text-[10px] text-[var(--text-muted)]">A</span><input type="checkbox" data-cal-chap-check data-key="${encodeURIComponent(key)}" data-field="advPyq" class="tracker-check" style="width:16px;height:16px" ${p.advPyq ? 'checked' : ''} /></label>` : ''}
-                    <label class="inline-flex items-center gap-1 cursor-pointer" title="Revision"><span class="text-[10px] text-[var(--text-muted)]">R</span><input type="checkbox" data-cal-chap-check data-key="${encodeURIComponent(key)}" data-field="revision" class="tracker-check" style="width:16px;height:16px" ${p.revision ? 'checked' : ''} /></label>
+                    <label class="inline-flex items-center gap-1 cursor-pointer" title="Theory (E+Click for partial)"><span class="text-[10px] text-[var(--text-muted)]">T</span><input type="checkbox" data-cal-chap-check data-key="${encodeURIComponent(key)}" data-field="theory" class="tracker-check ${p.theory === 'partial' ? 'partial' : ''}" style="width:16px;height:16px" ${p.theory === true ? 'checked' : ''} /></label>
+                    <label class="inline-flex items-center gap-1 cursor-pointer" title="PYQ (E+Click for partial)"><span class="text-[10px] text-[var(--text-muted)]">P</span><input type="checkbox" data-cal-chap-check data-key="${encodeURIComponent(key)}" data-field="pyq" class="tracker-check ${p.pyq === 'partial' ? 'partial' : ''}" style="width:16px;height:16px" ${p.pyq === true ? 'checked' : ''} /></label>
+                    ${state.settings.enableAdvPyq ? `<label class="inline-flex items-center gap-1 cursor-pointer" title="Adv PYQ (E+Click for partial)"><span class="text-[10px] text-[var(--text-muted)]">A</span><input type="checkbox" data-cal-chap-check data-key="${encodeURIComponent(key)}" data-field="advPyq" class="tracker-check ${p.advPyq === 'partial' ? 'partial' : ''}" style="width:16px;height:16px" ${p.advPyq === true ? 'checked' : ''} /></label>` : ''}
+                    <label class="inline-flex items-center gap-1 cursor-pointer" title="Revision (E+Click for partial)"><span class="text-[10px] text-[var(--text-muted)]">R</span><input type="checkbox" data-cal-chap-check data-key="${encodeURIComponent(key)}" data-field="revision" class="tracker-check ${p.revision === 'partial' ? 'partial' : ''}" style="width:16px;height:16px" ${p.revision === true ? 'checked' : ''} /></label>
                   </div>
                 </div>
               `);
@@ -3024,9 +3075,9 @@
           const key = decodeURIComponent(e.target.dataset.key);
           const field = e.target.dataset.field;
           const p = getChapterProgress(key);
-          p[field] = e.target.checked;
+          const delta = applyCoreToggle(p, field, isEKeyDown);
           const cur = state.activityLog[selectedCalendarISO] || 0;
-          state.activityLog[selectedCalendarISO] = Math.max(0, cur + (e.target.checked ? 1 : -1));
+          state.activityLog[selectedCalendarISO] = Math.max(0, Math.round((cur + delta) * 10) / 10);
           persistState();
           renderSubjects();
           renderNotesMain();
